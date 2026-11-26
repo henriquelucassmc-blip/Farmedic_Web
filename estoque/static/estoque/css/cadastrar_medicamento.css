@@ -1,0 +1,240 @@
+:root {
+	color-scheme: light;
+	--ink: #203632;
+	--muted: #64746f;
+	--green: #176b4b;
+	--green-dark: #10543b;
+	--green-pale: #e7f2eb;
+	--blue: #28677a;
+	--line: #dce5e0;
+	--paper: #f3f7f5;
+	--white: #ffffff;
+	--danger: #873e32;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+/* Flexbox centraliza a tela; Grid centraliza o icone da marca. */
+body {
+	display: flex;
+	min-width: 320px;
+	min-height: 100vh;
+	flex-direction: column;
+	align-items: center;
+	margin: 0;
+	padding: 0 16px 48px;
+	color: var(--ink);
+	background-color: var(--paper);
+	background-image:
+		radial-gradient(ellipse at 50% 0%, rgba(210, 232, 218, 0.65), transparent 34rem),
+		linear-gradient(rgba(32, 54, 50, 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(32, 54, 50, 0.025) 1px, transparent 1px);
+	background-size: auto, 32px 32px, 32px 32px;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body > h1,
+body > h2,
+body > p,
+body > form,
+body > a {
+	width: min(680px, 100%);
+}
+
+body > h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 36px;
+	font-size: 22px;
+	font-weight: 700;
+}
+
+body > h1::before {
+	display: grid;
+	width: 38px;
+	aspect-ratio: 1;
+	flex: 0 0 auto;
+	place-items: center;
+	border-radius: 5px;
+	color: var(--white);
+	background: var(--green);
+	content: "F";
+	font-family: Georgia, serif;
+	font-size: 22px;
+}
+
+body > h2 {
+	margin: 38px 0 8px;
+	font-size: 30px;
+	font-weight: 650;
+	line-height: 1.25;
+}
+
+body > h2::before {
+	display: block;
+	margin-bottom: 10px;
+	color: var(--green);
+	content: "CADASTRO DE PRODUTO";
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+body > p {
+	margin: 0 0 22px;
+	color: var(--muted);
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+body > form {
+	padding: 26px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--white);
+	box-shadow: 0 12px 32px rgba(32, 54, 50, 0.08);
+}
+
+form p {
+	margin: 0 0 18px;
+}
+
+form label {
+	display: block;
+	margin-bottom: 7px;
+	color: var(--ink);
+	font-size: 13px;
+	font-weight: 650;
+}
+
+form input:not([type="checkbox"]):not([type="radio"]),
+form select,
+form textarea {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 9px 11px;
+	border: 1px solid #cbd8d1;
+	border-radius: 4px;
+	color: var(--ink);
+	background: var(--white);
+	font: inherit;
+}
+
+form textarea {
+	min-height: 100px;
+	resize: vertical;
+}
+
+form input[type="file"] {
+	padding: 7px;
+	background: #f8faf9;
+}
+
+form input[type="checkbox"],
+form input[type="radio"] {
+	width: 16px;
+	height: 16px;
+	accent-color: var(--green);
+}
+
+form input:focus-visible,
+form select:focus-visible,
+form textarea:focus-visible {
+	outline: 3px solid rgba(40, 103, 122, 0.2);
+	border-color: var(--blue);
+}
+
+form .helptext {
+	display: block;
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+form .errorlist {
+	margin: 0 0 7px;
+	padding: 0;
+	color: var(--danger);
+	font-size: 12px;
+	list-style: none;
+}
+
+form button {
+	min-height: 46px;
+	margin-top: 4px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 4px;
+	color: var(--white);
+	background: var(--green);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background-color 150ms ease;
+}
+
+form button:hover {
+	background: var(--green-dark);
+}
+
+form button:focus-visible,
+body > a:focus-visible {
+	outline: 3px solid var(--blue);
+	outline-offset: 3px;
+}
+
+body > br {
+	display: none;
+}
+
+body > a {
+	display: inline-flex;
+	min-height: 42px;
+	align-items: center;
+	margin-top: 14px;
+	color: var(--green-dark);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+body > a:hover {
+	color: var(--blue);
+	text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+	body {
+		padding-top: 26px;
+	}
+
+	body > h1 {
+		margin-bottom: 28px;
+	}
+
+	body > h2 {
+		font-size: 26px;
+	}
+
+	body > form {
+		padding: 20px;
+	}
+
+	form button {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+	}
+}

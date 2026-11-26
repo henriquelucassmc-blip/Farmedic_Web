@@ -1,0 +1,221 @@
+:root {
+	color-scheme: light;
+	--ink: #203632;
+	--muted: #64746f;
+	--green: #176b4b;
+	--green-dark: #10543b;
+	--green-pale: #e7f2eb;
+	--blue: #28677a;
+	--line: #dce5e0;
+	--paper: #f3f7f5;
+	--white: #ffffff;
+	--danger: #873e32;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+/* Este arquivo usa Flexbox; o Grid do icone da marca fica em brand.css. */
+body {
+	min-width: 320px;
+	min-height: 100vh;
+	margin: 0;
+	color: var(--ink);
+	background-color: var(--paper);
+	background-image:
+		linear-gradient(rgba(32, 54, 50, 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(32, 54, 50, 0.025) 1px, transparent 1px);
+	background-size: 32px 32px;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body > header {
+	min-height: 90px;
+	padding: 17px max(24px, calc((100% - 1080px) / 2));
+	border-bottom: 1px solid var(--line);
+	background: var(--white);
+}
+
+body > header h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+}
+
+body > header p {
+	margin: 5px 0 0 50px;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+main {
+	width: min(760px, calc(100% - 48px));
+	margin: 42px auto 64px;
+}
+
+main > h2 {
+	margin: 0 0 18px;
+	font-size: 30px;
+	font-weight: 650;
+}
+
+main > nav {
+	margin-bottom: 20px;
+}
+
+main > nav a {
+	display: inline-flex;
+	min-height: 40px;
+	align-items: center;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	color: var(--ink);
+	background: var(--white);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+main > nav a:hover {
+	border-color: var(--green);
+	background: var(--green-pale);
+}
+
+main > p {
+	margin: 0 0 16px;
+	padding: 12px 15px;
+	border: 1px solid #c8dfd1;
+	border-radius: 4px;
+	color: var(--green-dark);
+	background: #edf6f0;
+	font-size: 14px;
+}
+
+main > form {
+	padding: 26px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--white);
+	box-shadow: 0 12px 32px rgba(32, 54, 50, 0.08);
+}
+
+form p {
+	margin: 0 0 18px;
+}
+
+form label {
+	display: block;
+	margin-bottom: 7px;
+	color: var(--ink);
+	font-size: 13px;
+	font-weight: 650;
+}
+
+form input:not([type="checkbox"]):not([type="radio"]),
+form select,
+form textarea {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 9px 11px;
+	border: 1px solid #cbd8d1;
+	border-radius: 4px;
+	color: var(--ink);
+	background: var(--white);
+	font: inherit;
+}
+
+form input[type="checkbox"],
+form input[type="radio"] {
+	width: 16px;
+	height: 16px;
+	accent-color: var(--green);
+}
+
+form input:focus-visible,
+form select:focus-visible,
+form textarea:focus-visible {
+	outline: 3px solid rgba(40, 103, 122, 0.2);
+	border-color: var(--blue);
+}
+
+form .helptext {
+	display: block;
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+form .errorlist {
+	margin: 0 0 7px;
+	padding: 0;
+	color: var(--danger);
+	font-size: 12px;
+	list-style: none;
+}
+
+form button {
+	min-height: 46px;
+	margin-top: 4px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 4px;
+	color: var(--white);
+	background: var(--green);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background-color 150ms ease;
+}
+
+form button:hover {
+	background: var(--green-dark);
+}
+
+form button:focus-visible,
+main a:focus-visible {
+	outline: 3px solid var(--blue);
+	outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+	body > header {
+		padding-right: 16px;
+		padding-left: 16px;
+	}
+
+	main {
+		width: calc(100% - 32px);
+		margin-top: 30px;
+	}
+
+	main > h2 {
+		font-size: 27px;
+	}
+}
+
+@media (max-width: 480px) {
+	main > form {
+		padding: 20px;
+	}
+
+	form button {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+	}
+}

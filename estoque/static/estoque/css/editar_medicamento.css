@@ -1,0 +1,223 @@
+:root {
+	color-scheme: light;
+	--ink: #203632;
+	--muted: #64746f;
+	--green: #176b4b;
+	--green-dark: #10543b;
+	--green-pale: #e7f2eb;
+	--blue: #28677a;
+	--line: #dce5e0;
+	--paper: #f3f7f5;
+	--white: #ffffff;
+	--danger: #873e32;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	min-width: 320px;
+	min-height: 100vh;
+	margin: 0;
+	color: var(--ink);
+	background-color: var(--paper);
+	background-image:
+		linear-gradient(rgba(32, 54, 50, 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(32, 54, 50, 0.025) 1px, transparent 1px);
+	background-size: 32px 32px;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body > header {
+	min-height: 90px;
+	padding: 17px max(24px, calc((100% - 1080px) / 2));
+	border-bottom: 1px solid var(--line);
+	background: var(--white);
+}
+
+body > header h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+}
+
+body > header p {
+	margin: 5px 0 0 50px;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+main {
+	width: min(760px, calc(100% - 48px));
+	margin: 42px auto 64px;
+}
+
+main > h2 {
+	margin: 0 0 20px;
+	font-size: 30px;
+	font-weight: 650;
+	line-height: 1.25;
+}
+
+main > h2::before {
+	display: block;
+	margin-bottom: 10px;
+	color: var(--green);
+	content: "EDICAO DE PRODUTO";
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+main > form {
+	padding: 26px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--white);
+	box-shadow: 0 12px 32px rgba(32, 54, 50, 0.08);
+}
+
+form p {
+	margin: 0 0 18px;
+}
+
+form label {
+	display: block;
+	margin-bottom: 7px;
+	color: var(--ink);
+	font-size: 13px;
+	font-weight: 650;
+}
+
+form input:not([type="checkbox"]):not([type="radio"]),
+form select,
+form textarea {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 9px 11px;
+	border: 1px solid #cbd8d1;
+	border-radius: 4px;
+	color: var(--ink);
+	background: var(--white);
+	font: inherit;
+}
+
+form textarea {
+	min-height: 100px;
+	resize: vertical;
+}
+
+form input[type="file"] {
+	padding: 7px;
+	background: #f8faf9;
+}
+
+form input[type="checkbox"],
+form input[type="radio"] {
+	width: 16px;
+	height: 16px;
+	accent-color: var(--green);
+}
+
+form input:focus-visible,
+form select:focus-visible,
+form textarea:focus-visible {
+	outline: 3px solid rgba(40, 103, 122, 0.2);
+	border-color: var(--blue);
+}
+
+form .helptext {
+	display: block;
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+form .errorlist {
+	margin: 0 0 7px;
+	padding: 0;
+	color: var(--danger);
+	font-size: 12px;
+	list-style: none;
+}
+
+main > form button {
+	min-height: 46px;
+	margin-top: 4px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 4px;
+	color: var(--white);
+	background: var(--green);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background-color 150ms ease;
+}
+
+main > form button:hover {
+	background: var(--green-dark);
+}
+
+main > form button:focus-visible,
+main > a:focus-visible {
+	outline: 3px solid var(--blue);
+	outline-offset: 3px;
+}
+
+main > a {
+	display: inline-flex;
+	min-height: 42px;
+	align-items: center;
+	margin-top: 14px;
+	color: var(--green-dark);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+main > a:hover {
+	color: var(--blue);
+	text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+	body > header {
+		padding-right: 16px;
+		padding-left: 16px;
+	}
+
+	main {
+		width: calc(100% - 32px);
+		margin-top: 30px;
+	}
+
+	main > h2 {
+		font-size: 27px;
+	}
+}
+
+@media (max-width: 480px) {
+	main > form {
+		padding: 20px;
+	}
+
+	main > form button {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+	}
+}

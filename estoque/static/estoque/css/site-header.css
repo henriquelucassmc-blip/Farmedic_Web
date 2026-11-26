@@ -1,0 +1,94 @@
+.site-header {
+	display: block;
+	width: 100%;
+	min-height: 74px;
+	margin: 0;
+	padding: 0 max(24px, calc((100% - 970px) / 2));
+	border-bottom: 2px solid var(--green, #176b4b);
+	background: var(--white, #ffffff);
+}
+
+body > header.site-header {
+	min-height: 74px;
+	padding: 0 max(24px, calc((100% - 970px) / 2));
+	border-bottom: 2px solid var(--green, #176b4b);
+}
+
+.site-header-inner {
+	display: flex;
+	min-height: 72px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+body > .site-header h1.brand-title {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	font-size: inherit;
+}
+
+body > .site-header h1::before {
+	display: none;
+	content: none;
+}
+
+body > .site-header .brand-logo img {
+	display: block;
+	width: auto;
+	height: 48px;
+	max-width: min(220px, 42vw);
+}
+
+.site-header .site-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px 24px;
+}
+
+.site-header .site-nav a {
+	color: var(--ink, #203632);
+	font-size: 14px;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.site-header .site-nav a:hover {
+	color: var(--green, #176b4b);
+}
+
+.site-header .site-nav a:focus-visible {
+	outline: 3px solid var(--blue, #28677a);
+	outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+	.site-header {
+		padding-right: 20px;
+		padding-left: 20px;
+	}
+
+	body > header.site-header {
+		padding-right: 20px;
+		padding-left: 20px;
+	}
+}
+
+@media (max-width: 520px) {
+	.site-header-inner {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 4px;
+		padding-top: 8px;
+		padding-bottom: 10px;
+	}
+
+	.site-header .site-nav {
+		justify-content: flex-start;
+		gap: 10px 20px;
+	}
+}

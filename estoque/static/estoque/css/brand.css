@@ -1,0 +1,52 @@
+/* Flexbox alinha o simbolo da marca e o titulo. */
+.brand-title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.brand-logo {
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+}
+
+.brand-logo img {
+	display: block;
+	width: auto;
+	height: 88px;
+	max-width: min(320px, 72vw);
+}
+
+body h1.brand-title::before {
+	display: none;
+	content: none;
+}
+
+/* CSS Grid centraliza a letra dentro do icone da marca. */
+.brand-home {
+	display: grid;
+	width: 38px;
+	height: 38px;
+	flex: 0 0 auto;
+	place-items: center;
+	border-radius: 5px;
+	color: #ffffff;
+	background: #176b4b;
+	font-family: Georgia, serif;
+	font-size: 22px;
+	line-height: 1;
+	text-decoration: none;
+	transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.brand-home:hover {
+	transform: translateY(-1px);
+	color: #ffffff;
+	background: #10543b;
+}
+
+.brand-home:focus-visible {
+	outline: 3px solid #28677a;
+	outline-offset: 3px;
+}

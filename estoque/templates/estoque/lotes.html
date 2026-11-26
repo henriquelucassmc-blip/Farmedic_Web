@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Validade | Farmedic</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estoque/img/Farmedic_simbolo_verde.svg' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/lotes.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/site-header.css' %}">
+</head>
+<body>
+
+{% include "estoque/_site_header.html" with nav_area="lots" %}
+
+<main>
+    <section class="page-title-card">
+        <h2>Controle de validade</h2>
+    </section>
+
+    <section class="registered-lots">
+        <h3>Lotes cadastrados:</h3>
+        {% for lote in lotes %}
+            <article>
+                <h2>{{ lote.medicamento.nome }}</h2>
+
+            <div class="lot-actions">
+                {% if perms.estoque.change_lote %}
+                    <a class="edit-lot" href="{% url 'editar_lote' lote.id %}">Editar</a>
+                {% endif %}
+                {% if perms.estoque.delete_lote %}
+                    <button
+                        class="delete-lot"
+                        type="button"
+                        aria-haspopup="dialog"
+                        onclick="document.getElementById('modal-excluir-lote-{{ lote.id }}').showModal()">
+                        Remover
+                    </button>
+                    <dialog id="modal-excluir-lote-{{ lote.id }}" aria-labelledby="titulo-excluir-lote-{{ lote.id }}">
+                        <h3 id="titulo-excluir-lote-{{ lote.id }}">Remover lote</h3>
+                        <p>Tem certeza que deseja remover o lote {{ lote.numero_lote }} de {{ lote.medicamento.nome }}?</p>
+                        <button class="cancel-delete" type="button" onclick="document.getElementById('modal-excluir-lote-{{ lote.id }}').close()">
+                            Cancelar
+                        </button>
+                        <form method="POST" action="{% url 'excluir_lote' lote.id %}">
+                            {% csrf_token %}
+                            <button class="confirm-delete" type="submit">Sim, remover lote</button>
+                        </form>
+                    </dialog>
+                {% endif %}
+            </div>
+
+            <div class="lot-details">
+                <p>Número do lote: {{ lote.numero_lote }}</p>
+                <p>Quantidade: {{ lote.quantidade }}</p>
+                <p>Fabricação: {{ lote.data_fabricacao|date:"d/m/Y" }}</p>
+                <p>Validade: {{ lote.data_validade|date:"d/m/Y" }}</p>
+            </div>
+            <strong>{{ lote.tempo_validade }}</strong>
+        </article>
+        {% empty %}
+            <p class="empty-lots">Nenhum lote cadastrado.</p>
+        {% endfor %}
+    </section>
+</main>
+
+</body>
+</html>

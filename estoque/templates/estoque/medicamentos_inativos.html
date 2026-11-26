@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicamentos Inativos | Farmedic</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estoque/img/Farmedic_simbolo_verde.svg' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/medicamentos_inativos.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/site-header.css' %}">
+</head>
+<body>
+
+    {% include "estoque/_site_header.html" with nav_area="stock" %}
+
+    <main>
+
+        <h2>Medicamentos inativos</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <section>
+
+            {% if medicamentos %}
+
+                {% for medicamento in medicamentos %}
+
+                    <article>
+
+                        {% if medicamento.imagem %}
+                            <img
+                                src="{{ medicamento.imagem.url }}"
+                                alt="{{ medicamento.nome }}"
+                                width="120">
+                        {% endif %}
+
+                        <h3>{{ medicamento.nome }}</h3>
+
+                        <p>
+                            Princípio ativo: {{ medicamento.principio_ativo }}
+                        </p>
+
+                        <p>
+                            Concentração: {{ medicamento.concentracao }}
+                        </p>
+
+                        <p>
+                            Forma farmacêutica: {{ medicamento.forma_farmaceutica }}
+                        </p>
+
+                        {% if perms.estoque.change_medicamento %}
+                            <form
+                                method="POST"
+                                action="{% url 'reativar_medicamento' medicamento.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit">
+                                    Reativar medicamento
+                                </button>
+
+                            </form>
+                        {% endif %}
+
+                        {% if perms.estoque.delete_medicamento %}
+
+                            <button
+                                type="button"
+                                onclick="document.getElementById('modal-excluir-{{ medicamento.id }}').showModal()">
+
+                                Remover permanentemente
+
+                            </button>
+
+                            <dialog id="modal-excluir-{{ medicamento.id }}">
+
+                                <h3>Excluir permanentemente?</h3>
+
+                                <p>
+                                    Você está prestes a excluir
+                                    {{ medicamento.nome }} do banco de dados.
+                                </p>
+
+                                <p>
+                                    Essa ação não poderá ser desfeita.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onclick="document.getElementById('modal-excluir-{{ medicamento.id }}').close()">
+
+                                    Cancelar
+
+                                </button>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'excluir_medicamento' medicamento.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit">
+                                        Sim, excluir permanentemente
+                                    </button>
+
+                                </form>
+
+                            </dialog>
+
+                        {% endif %}
+
+                    </article>
+
+                    <hr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Não existem medicamentos inativos.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

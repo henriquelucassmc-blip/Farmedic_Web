@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque | Farmedic</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estoque/img/Farmedic_simbolo_verde.svg' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/estoque.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/site-header.css' %}">
+    <script src="{% static 'estoque/js/estoque.js' %}" defer></script>
+</head>
+<body>
+
+    {% include "estoque/_site_header.html" with nav_area="stock" %}
+
+    <main>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <section>
+            <h2>Estoque</h2>
+        </section>
+
+        <section>
+            <h3>Produtos cadastrados:</h3>
+            <div class="inventory-search">
+                <label for="buscar-medicamento">Pesquisar medicamentos</label>
+                <input
+                    id="buscar-medicamento"
+                    type="search"
+                    placeholder="Nome, princípio ativo, concentração..."
+                    autocomplete="off"
+                    aria-controls="lista-medicamentos">
+                <p class="search-feedback" role="status" aria-live="polite" hidden></p>
+            </div>
+
+            {% if medicamentos %}
+
+                <div class="inventory-list" id="lista-medicamentos">
+                {% for medicamento in medicamentos %}
+
+                    <article data-medicine-card data-search="{{ medicamento.nome }} {{ medicamento.principio_ativo }} {{ medicamento.concentracao }} {{ medicamento.forma_farmaceutica }}">
+
+                        {% if medicamento.imagem %}
+                            <img src="{{ medicamento.imagem.url }}"
+                                 alt="{{ medicamento.nome }}"
+                                 width="120">
+                        {% endif %}
+
+                        <h4>{{ medicamento.nome }}</h4>
+
+                        <p>
+                            Princípio ativo: {{ medicamento.principio_ativo }}
+                        </p>
+
+                        <p>
+                            Concentração: {{ medicamento.concentracao }}
+                        </p>
+
+                        <p>
+                            Forma farmacêutica: {{ medicamento.forma_farmaceutica }}
+                        </p>
+
+                        <p>
+                            Estoque mínimo: {{ medicamento.estoque_minimo }}
+                        </p>
+
+                        {% if perms.estoque.change_medicamento %}
+
+                            <a href="{% url 'editar_medicamento' medicamento.id %}">
+                                Editar
+                            </a>
+
+                            <button
+                                type="button"
+                                onclick="document.getElementById('modal-remover-{{ medicamento.id }}').showModal()">
+                                Remover
+                            </button>
+
+                            <dialog id="modal-remover-{{ medicamento.id }}">
+
+                                <h3>Remover medicamento</h3>
+
+                                <p>
+                                    O que deseja fazer com {{ medicamento.nome }}?
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onclick="document.getElementById('modal-remover-{{ medicamento.id }}').close()">
+                                    Cancelar
+                                </button>
+
+                                <form method="POST" action="{% url 'inativar_medicamento' medicamento.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit">
+                                        Apenas inativar
+                                    </button>
+                                </form>
+
+                                {% if perms.estoque.delete_medicamento %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'excluir_medicamento' medicamento.id %}"
+                                        onsubmit="return confirm('Tem certeza que deseja excluir permanentemente este medicamento? Esta ação não pode ser desfeita.');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit">
+                                            Excluir permanentemente
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </dialog>
+
+                        {% endif %}
+
+                    </article>
+
+                    <hr>
+
+                {% endfor %}
+                </div>
+
+            {% else %}
+
+                <p>Nenhum medicamento cadastrado ainda.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

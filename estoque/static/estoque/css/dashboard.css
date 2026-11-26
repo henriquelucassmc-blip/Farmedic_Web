@@ -1,0 +1,176 @@
+:root {
+	color-scheme: light;
+	--ink: #203632;
+	--muted: #64746f;
+	--green: #176b4b;
+	--green-dark: #10543b;
+	--green-pale: #e7f2eb;
+	--blue: #28677a;
+	--line: #dce5e0;
+	--paper: #f3f7f5;
+	--white: #ffffff;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	min-width: 320px;
+	min-height: 100vh;
+	margin: 0;
+	color: var(--ink);
+	background-color: var(--paper);
+	background-image:
+		linear-gradient(to bottom, var(--white) 0 74px, transparent 74px),
+		linear-gradient(rgba(32, 54, 50, 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(32, 54, 50, 0.025) 1px, transparent 1px);
+	background-size: auto, 32px 32px, 32px 32px;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body > h2,
+body > main {
+	width: min(970px, calc(100% - 48px));
+	margin-right: auto;
+	margin-left: auto;
+}
+
+body > h2 {
+	margin-top: 82px;
+	margin-bottom: 38px;
+	font-size: 36px;
+	font-weight: 650;
+	line-height: 1.2;
+}
+
+body > h2::before {
+	display: block;
+	margin-bottom: 12px;
+	color: var(--green);
+	content: "PAINEL DE CONTROLE";
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+main {
+	display: grid;
+	gap: 28px;
+	margin-top: 0;
+}
+
+main .expiry-section {
+	min-width: 0;
+}
+
+main .expiry-section > h3 {
+	margin: 0 0 12px;
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+main .expiry-scroller {
+	display: flex;
+	gap: 14px;
+	overflow-x: auto;
+	padding: 2px 2px 14px;
+	scroll-snap-type: x mandatory;
+	scrollbar-color: var(--green) #dfe9e3;
+	scrollbar-width: thin;
+}
+
+main .expiry-scroller:focus-visible {
+	outline: 3px solid var(--blue);
+	outline-offset: 3px;
+}
+
+main .expiry-card {
+	display: flex;
+	width: min(280px, 78vw);
+	min-width: min(280px, 78vw);
+	min-height: 150px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 18px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: var(--white);
+	box-shadow: 0 3px 10px rgba(32, 54, 50, 0.035);
+	scroll-snap-align: start;
+}
+
+main .expiry-card h4 {
+	margin: 0 0 2px;
+	font-size: 16px;
+	font-weight: 650;
+}
+
+main .expiry-card p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+main .expiry-card .expiry-status {
+	margin-top: auto;
+	padding: 5px 9px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+main .expiry-status--expired {
+	color: #873e32;
+	background: #fff0ec;
+}
+
+main .expiry-status--today {
+	color: #79550a;
+	background: #fff5d6;
+}
+
+main .expiry-status--upcoming {
+	color: var(--green-dark);
+	background: var(--green-pale);
+}
+
+main .expiry-empty {
+	display: flex;
+	min-height: 100px;
+	min-width: 100%;
+	align-items: center;
+	margin: 0;
+	padding: 18px;
+	border: 1px dashed #b8c9c0;
+	border-radius: 5px;
+	color: var(--muted);
+	background: rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 600px) {
+	body > h2,
+	body > main {
+		width: calc(100% - 32px);
+	}
+
+	body > h2 {
+		margin-top: 48px;
+		margin-bottom: 28px;
+		font-size: 30px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
+}

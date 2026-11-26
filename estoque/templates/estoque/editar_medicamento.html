@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar medicamento | Farmedic</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estoque/img/Farmedic_simbolo_verde.svg' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/editar_medicamento.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/site-header.css' %}">
+</head>
+<body>
+
+    {% include "estoque/_site_header.html" with nav_area="stock" %}
+
+    <main>
+        <h2>Editar medicamento</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Salvar alterações</button>
+        </form>
+
+        <a href="{% url 'estoque' %}">Voltar ao estoque</a>
+    </main>
+
+</body>
+</html>
