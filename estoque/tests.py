@@ -32,6 +32,24 @@ class AuthenticationAccessTests(TestCase):
 	def test_dashboard_is_available_at_menu_path(self):
 		self.assertEqual(reverse('dashboard'), '/menu/')
 
+	def test_authenticated_header_has_post_logout_button_but_login_does_not(self):
+		user_model = get_user_model()
+		user = user_model.objects.create_user(
+			username='header-user',
+			password='test-password',
+		)
+		self.client.force_login(user)
+
+		response = self.client.get(reverse('dashboard'))
+
+		self.assertContains(response, 'action="/logout/"')
+		self.assertContains(response, 'class="logout-button"')
+		self.assertContains(response, 'type="submit">Sair</button>')
+
+		self.client.logout()
+		login_response = self.client.get('/')
+		self.assertNotContains(login_response, 'logout-button')
+
 
 class DashboardExpiryAlertTests(TestCase):
 	def setUp(self):

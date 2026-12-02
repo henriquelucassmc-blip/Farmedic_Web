@@ -6,17 +6,23 @@
                 <img src="{% static 'estoque/img/Farmedic_logo_completo_verde.svg' %}" alt="Farmedic">
             </a>
         </h1>
-        <nav class="site-nav" aria-label="Navegação principal">
-            <a href="{% url 'dashboard' %}">Menu</a>
-            <a href="{% url 'estoque' %}">Estoque</a>
-            <a href="{% url 'listar_lotes' %}">Lotes e validades</a>
-            {% if nav_area == "stock" and perms.estoque.add_medicamento %}
-                <a href="{% url 'cadastrar_medicamento' %}">Adicionar medicamento</a>
-                <a href="{% url 'medicamentos_inativos' %}">Medicamentos inativos</a>
-            {% endif %}
-            {% if nav_area == "lots" %}
-                <a href="{% url 'cadastrar_lote' %}">Cadastrar lote</a>
-            {% endif %}
-        </nav>
+        <div class="site-header-actions">
+            <nav class="site-nav" aria-label="Navegação principal">
+                <a href="{% url 'dashboard' %}">Menu</a>
+                <a href="{% url 'estoque' %}">Estoque</a>
+                <a href="{% url 'listar_lotes' %}">Lotes e validades</a>
+                {% if nav_area == "stock" and perms.estoque.add_medicamento %}
+                    <a href="{% url 'cadastrar_medicamento' %}">Adicionar medicamento</a>
+                    <a href="{% url 'medicamentos_inativos' %}">Medicamentos inativos</a>
+                {% endif %}
+                {% if nav_area == "lots" %}
+                    <a href="{% url 'cadastrar_lote' %}">Cadastrar lote</a>
+                {% endif %}
+            </nav>
+            <form class="logout-form" method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="logout-button" type="submit">Sair</button>
+            </form>
+        </div>
     </div>
 </header>

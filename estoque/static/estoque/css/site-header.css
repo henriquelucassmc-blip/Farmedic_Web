@@ -22,6 +22,13 @@ body > header.site-header {
 	gap: 24px;
 }
 
+.site-header-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 24px;
+}
+
 body > .site-header h1.brand-title {
 	display: flex;
 	align-items: center;
@@ -66,6 +73,33 @@ body > .site-header .brand-logo img {
 	outline-offset: 3px;
 }
 
+.site-header .logout-form {
+	margin: 0;
+}
+
+.site-header .logout-button {
+	padding: 9px 16px;
+	border: 2px solid var(--green, #176b4b);
+	border-radius: 6px;
+	background: var(--green, #176b4b);
+	color: var(--white, #ffffff);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+
+.site-header .logout-button:hover {
+	background: transparent;
+	color: var(--green, #176b4b);
+}
+
+.site-header .logout-button:focus-visible {
+	outline: 3px solid var(--blue, #28677a);
+	outline-offset: 3px;
+}
+
 @media (max-width: 720px) {
 	.site-header {
 		padding-right: 20px;
@@ -90,5 +124,15 @@ body > .site-header .brand-logo img {
 	.site-header .site-nav {
 		justify-content: flex-start;
 		gap: 10px 20px;
+	}
+
+	.site-header-actions {
+		width: 100%;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.site-header .site-nav {
+		justify-content: flex-start;
 	}
 }
