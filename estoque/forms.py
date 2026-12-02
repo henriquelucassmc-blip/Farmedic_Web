@@ -40,6 +40,7 @@ class LoteForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
+        # Valida a relação cronológica entre fabricação, validade e data atual.
         fabricacao = cleaned_data.get('data_fabricacao')
         validade = cleaned_data.get('data_validade')
 

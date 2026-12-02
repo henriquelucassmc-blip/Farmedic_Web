@@ -21,6 +21,7 @@
 
     <section class="registered-lots">
         <h3>Lotes cadastrados:</h3>
+        <!-- As ações só aparecem quando o usuário conectado tem a permissão correspondente. -->
         {% for lote in lotes %}
             <article>
                 <h2>{{ lote.medicamento.nome }}</h2>

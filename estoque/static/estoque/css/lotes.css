@@ -29,6 +29,7 @@ body {
 }
 
 main {
+	/* O Grid de uma coluna mantém o título e a lista de lotes em sequência vertical. */
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-content: start;
@@ -55,6 +56,7 @@ main > .page-title-card h2 {
 }
 
 main > .registered-lots {
+	/* Os lotes ficam empilhados, e cada item organiza seus dados em um Grid interno. */
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-items: stretch;

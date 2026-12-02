@@ -14,6 +14,7 @@ from .forms import MedicamentoForm, LoteForm
 def calcular_tempo_validade(data_validade):
     hoje = timezone.localdate()
 
+    # relativedelta mantém a contagem em meses e anos sem aproximar por dias.
     if data_validade < hoje:
         diferenca = relativedelta(hoje, data_validade)
 
@@ -65,6 +66,7 @@ def calcular_tempo_validade(data_validade):
 @login_required
 def dashboard(request):
     hoje = timezone.localdate()
+    # O painel prioriza os vencimentos mais próximos e não mistura inativos.
     lotes_ativos = Lote.objects.filter(
         medicamento__ativo=True
     ).select_related('medicamento').order_by('data_validade', 'pk')
@@ -78,6 +80,7 @@ def dashboard(request):
             else 'upcoming'
         )
 
+    # A subconsulta escolhe um único lote mais próximo para cada medicamento.
     proximo_lote = Lote.objects.filter(
         medicamento_id=OuterRef('pk')
     ).order_by('data_validade', 'pk')
@@ -201,6 +204,7 @@ def excluir_medicamento(request, id):
         )
 
     except ProtectedError:
+        # Lotes vinculados preservam o histórico e impedem a exclusão definitiva.
         messages.error(
             request,
             'Não é possível excluir este medicamento porque existem lotes vinculados.'

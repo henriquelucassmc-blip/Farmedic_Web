@@ -55,6 +55,7 @@ body > h2::before {
 }
 
 main {
+	/* O Grid distribui as seções de alertas sem fixar a quantidade de colunas. */
 	display: grid;
 	gap: 28px;
 	margin-top: 0;
@@ -74,6 +75,7 @@ main .expiry-section > h3 {
 }
 
 main .expiry-scroller {
+	/* O Flex mantém os cartões em uma linha; o excesso permite rolagem horizontal no celular. */
 	display: flex;
 	gap: 14px;
 	overflow-x: auto;

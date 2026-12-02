@@ -37,6 +37,7 @@ class Medicamento(models.Model):
 class Lote(models.Model):
     medicamento = models.ForeignKey(
         Medicamento,
+        # Impede apagar o medicamento e perder a referência dos lotes existentes.
         on_delete=models.PROTECT,
         related_name='lotes'
     )

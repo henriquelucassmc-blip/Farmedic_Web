@@ -15,6 +15,7 @@ body > header.site-header {
 }
 
 .site-header-inner {
+	/* O Flex mantém a marca à esquerda e a navegação e saída à direita. */
 	display: flex;
 	min-height: 72px;
 	align-items: center;
@@ -126,6 +127,7 @@ body > .site-header .brand-logo img {
 		gap: 10px 20px;
 	}
 
+	/* Em telas estreitas, organiza os controles abaixo da marca e evita rolagem horizontal. */
 	.site-header-actions {
 		width: 100%;
 		justify-content: space-between;
