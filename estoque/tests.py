@@ -11,17 +11,26 @@ from .models import Lote, Medicamento
 
 class AuthenticationAccessTests(TestCase):
 	def test_login_brand_link_stays_on_login_page(self):
-		response = self.client.get(reverse('login'))
+		response = self.client.get('/')
 
 		self.assertContains(
 			response,
-			'<a class="brand-home" href="/login/"',
+			'<a class="brand-logo" href="/"',
 		)
 
 	def test_anonymous_user_is_redirected_from_dashboard_to_login(self):
 		response = self.client.get(reverse('dashboard'))
 
-		self.assertRedirects(response, '/login/?next=/')
+		self.assertRedirects(response, '/?next=/menu/')
+
+	def test_root_displays_login_page(self):
+		response = self.client.get('/')
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'Acesse sua conta')
+
+	def test_dashboard_is_available_at_menu_path(self):
+		self.assertEqual(reverse('dashboard'), '/menu/')
 
 
 class DashboardExpiryAlertTests(TestCase):
