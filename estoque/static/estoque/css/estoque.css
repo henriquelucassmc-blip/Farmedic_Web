@@ -96,7 +96,7 @@ main > p {
 
 main > section:first-of-type {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 	align-items: start;
 	gap: 12px;
 	padding: 20px;
@@ -107,6 +107,7 @@ main > section:first-of-type {
 }
 
 main > section:first-of-type h2 {
+	grid-column: 1 / -1;
 	margin: 0;
 	font-size: 28px;
 	font-weight: 650;
@@ -161,26 +162,12 @@ main button:focus-visible {
 	outline-offset: 3px;
 }
 
-main > section:nth-of-type(2) {
-	/* O auto-fit adiciona colunas conforme o espaço e reduz a lista a uma coluna em telas estreitas. */
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-	align-items: stretch;
-	gap: 14px;
-	margin-top: 32px;
-}
-
-main > section:nth-of-type(2) > h3 {
+main > section:first-of-type > h2 {
 	grid-column: 1 / -1;
 	margin: 0 0 4px;
-	color: var(--muted);
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 }
 
-main > section:nth-of-type(2) > .inventory-search {
+main > section:first-of-type > .inventory-search {
 	display: grid;
 	grid-column: 1 / -1;
 	gap: 7px;
@@ -216,7 +203,7 @@ main > section:nth-of-type(2) > .inventory-search {
 	font-size: 13px;
 }
 
-main > section:nth-of-type(2) > .inventory-list {
+main > section:first-of-type > .inventory-list {
 	display: contents;
 }
 
@@ -353,7 +340,7 @@ main article dialog form:last-of-type button[type="submit"] {
 	background: var(--danger);
 }
 
-main > section:nth-of-type(2) > p {
+main > section:first-of-type > p {
 	grid-column: 1 / -1;
 	margin: 0;
 	padding: 22px;
