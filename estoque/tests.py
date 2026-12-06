@@ -531,6 +531,12 @@ class RelatorioMovimentacoesTests(TestCase):
 			200,
 		)
 
+	def test_acoes_do_filtro_ficam_agrupadas_na_mesma_linha(self):
+		response = self.client.get(reverse('relatorio_movimentacoes'))
+		self.assertContains(response, 'class="filter-actions"')
+		self.assertContains(response, 'Aplicar filtros')
+		self.assertContains(response, 'Limpar filtros')
+
 
 class AcessibilidadeEDataTests(TestCase):
 	def test_login_tem_labels_associadas(self):

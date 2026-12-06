@@ -23,11 +23,11 @@ main[id="conteudo"] section form .form-field {
 }
 
 main[id="conteudo"] section form .filter-actions {
-	display: grid;
+	display: flex;
 	grid-column: 1 / -1;
-	grid-template-columns: 1fr auto 1fr;
 	align-items: center;
-	gap: 12px;
+	justify-content: space-between;
+	gap: 8px;
 }
 
 main[id="conteudo"] section form button,
@@ -36,7 +36,7 @@ main[id="conteudo"] section form a {
 	min-height: 44px;
 	align-items: center;
 	justify-content: center;
-	padding: 8px 14px;
+	padding: 8px 10px;
 	border: 2px solid var(--green);
 	border-radius: 4px;
 	color: var(--green-dark);
@@ -46,17 +46,13 @@ main[id="conteudo"] section form a {
 }
 
 main[id="conteudo"] section form button {
-	grid-column: 2;
-	justify-self: center;
 	color: var(--white);
 	background: var(--green);
 	cursor: pointer;
 }
 
 main[id="conteudo"] section form .filter-actions a {
-	grid-column: 3;
-	justify-self: end;
-	text-align: center;
+	text-decoration: none;
 }
 
 .movement-totals {
@@ -129,18 +125,4 @@ tbody tr:nth-child(even) {
 	border-radius: 4px;
 	color: var(--green-dark);
 	background: var(--white);
-}
-
-@media (max-width: 600px) {
-	main[id="conteudo"] section form .filter-actions {
-		grid-template-columns: minmax(0, 1fr);
-		justify-items: center;
-	}
-
-	main[id="conteudo"] section form .filter-actions :is(button, a) {
-		grid-column: 1;
-		justify-self: center;
-		width: min(100%, 280px);
-		text-align: center;
-	}
 }
