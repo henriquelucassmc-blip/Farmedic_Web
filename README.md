@@ -119,7 +119,6 @@ Consulte o histórico completo com `git log --oneline`.
 
 ## Capturas de tela
 
-Adicione as capturas reais em `docs/prints/` antes da entrega:
 
 ![Dashboard do Farmedic](docs/prints/dashboard.png)
 
