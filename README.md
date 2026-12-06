@@ -100,7 +100,7 @@ Nilson Lopes Dos Passos Neto,
 João Pedro Silva de Almeida,
 Caio Victor Alves Milito,
 Jim Állan Vieira Lopes,
-Cássio Luan de Oliveira Santos,
+Cássio Luan de Oliveira Santos
 
 ## Histórico de commits
 
