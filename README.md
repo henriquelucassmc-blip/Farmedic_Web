@@ -93,11 +93,14 @@ As telas incluem estrutura HTML semântica, rótulos associados, mensagens anunc
 
 ## Equipe
 
-- João Gabriel Lima Rodrigues: back-end.
-- Lucas Henrique Clemente Santos: documentação.
-- Yago de Oliveira Ferreira: front-end e UI/UX.
-- Thiago Antonio Castro Monteiro: slides e evidências.
-- Líder: `<NOME DO LÍDER>`.
+Líder: Lucas Henrique Clemente Santos
+João Gabriel Lima Rodrigues
+Yago de Oliveira Ferreira
+Nilson Lopes Dos Passos Neto
+João Pedro Silva de Almeida
+Caio Victor Alves Milito
+Jim Állan Vieira Lopes
+Cássio Luan de Oliveira Santos
 
 ## Histórico de commits
 
