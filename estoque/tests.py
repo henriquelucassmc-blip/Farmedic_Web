@@ -450,6 +450,9 @@ class ReposicaoTests(TestCase):
 		self.assertEqual(alertas[abaixo.nome].quantidade_faltante, 3)
 		self.assertEqual(alertas[vencido.nome].saldo_disponivel, 0)
 		self.assertContains(response, 'Reposição necessária')
+		self.assertContains(response, 'class="expiry-card replenishment-card"')
+		self.assertContains(response, 'Saldo disponível: 7 unidades.')
+		self.assertContains(response, 'faltam 3 unidades')
 
 
 class RelatorioMovimentacoesTests(TestCase):

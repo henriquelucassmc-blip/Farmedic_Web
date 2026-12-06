@@ -65,13 +65,11 @@ main .expiry-section {
 	min-width: 0;
 }
 
-main .expiry-section > h3 {
+main :is(.expiry-section, .replenishment-section) > h2 {
 	margin: 0 0 12px;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 1.25rem;
 	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 }
 
 main .expiry-scroller {
@@ -106,9 +104,10 @@ main .expiry-card {
 	scroll-snap-align: start;
 }
 
+main .expiry-card h3,
 main .expiry-card h4 {
 	margin: 0 0 2px;
-	font-size: 16px;
+	font-size: 1.125rem;
 	font-weight: 650;
 }
 

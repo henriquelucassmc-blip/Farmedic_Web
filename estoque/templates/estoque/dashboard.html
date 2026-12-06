@@ -52,17 +52,17 @@
         <section class="replenishment-section" aria-labelledby="titulo-reposicao">
             <h2 id="titulo-reposicao">Reposição necessária</h2>
             {% if medicamentos_reposicao %}
-                <ul>
+                <div class="expiry-scroller replenishment-scroller" role="list" aria-label="Medicamentos que precisam de reposição" tabindex="0">
                     {% for medicamento in medicamentos_reposicao %}
-                        <li>
-                            <strong>{{ medicamento.nome }}</strong>:
-                            saldo disponível {{ medicamento.saldo_disponivel }} de {{ medicamento.estoque_minimo }};
-                            faltam {{ medicamento.quantidade_faltante }} unidades.
-                        </li>
+                        <article class="expiry-card replenishment-card" role="listitem">
+                            <h3>{{ medicamento.nome }}</h3>
+                            <p>Saldo disponível: {{ medicamento.saldo_disponivel }} unidade{{ medicamento.saldo_disponivel|pluralize }}.</p>
+                            <p>Reposição necessária: faltam {{ medicamento.quantidade_faltante }} unidade{{ medicamento.quantidade_faltante|pluralize }} para atingir o mínimo de {{ medicamento.estoque_minimo }}.</p>
+                        </article>
                     {% endfor %}
-                </ul>
+                </div>
             {% else %}
-                <p>Nenhum medicamento abaixo do estoque mínimo.</p>
+                <p class="expiry-empty">Nenhum medicamento abaixo do estoque mínimo.</p>
             {% endif %}
         </section>
     </main>
