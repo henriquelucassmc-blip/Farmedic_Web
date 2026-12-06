@@ -1,4 +1,7 @@
-from datetime import date, timedelta
+import re
+from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
@@ -6,7 +9,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Lote, Medicamento
+from .models import Lote, Medicamento, Movimentacao
+from .views import calcular_tempo_validade
 
 
 class AuthenticationAccessTests(TestCase):
@@ -167,6 +171,7 @@ class EditarLoteTests(TestCase):
 
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, 'LOTE-001')
+		self.assertNotContains(response, 'name="quantidade"')
 
 	def test_post_updates_lote_and_redirects_to_list(self):
 		response = self.client.post(
@@ -183,7 +188,7 @@ class EditarLoteTests(TestCase):
 		self.assertRedirects(response, reverse('listar_lotes'))
 		self.lote.refresh_from_db()
 		self.assertEqual(self.lote.numero_lote, 'LOTE-002')
-		self.assertEqual(self.lote.quantidade, 25)
+		self.assertEqual(self.lote.quantidade, 10)
 
 	def test_future_manufacturing_date_does_not_update_lote(self):
 		tomorrow = timezone.localdate() + timedelta(days=1)
@@ -256,3 +261,351 @@ class ExcluirLoteTests(TestCase):
 
 		self.assertEqual(response.status_code, 403)
 		self.assertTrue(Lote.objects.filter(pk=self.lote.pk).exists())
+
+
+class MovimentacaoTests(TestCase):
+	def setUp(self):
+		user_model = get_user_model()
+		self.user = user_model.objects.create_user(
+			username='operador',
+			password='test-password',
+		)
+		permission = Permission.objects.get(
+			content_type__app_label='estoque',
+			codename='add_movimentacao',
+		)
+		self.user.user_permissions.add(permission)
+		self.client.force_login(self.user)
+		self.medicamento = Medicamento.objects.create(
+			nome='Medicamento movimentado',
+			principio_ativo='Ativo de teste',
+			concentracao='100 mg',
+			forma_farmaceutica='Comprimido',
+		)
+		hoje = timezone.localdate()
+		self.lote = Lote.objects.create(
+			medicamento=self.medicamento,
+			numero_lote='MOV-001',
+			quantidade=10,
+			data_fabricacao=hoje - timedelta(days=30),
+			data_validade=hoje + timedelta(days=90),
+		)
+
+	def enviar_movimentacao(self, tipo, quantidade):
+		return self.client.post(
+			reverse('registrar_movimentacao'),
+			{
+				'lote': self.lote.pk,
+				'tipo': tipo,
+				'quantidade': quantidade,
+				'observacao': '',
+			},
+		)
+
+	def test_entrada_aumenta_saldo_e_registra_historico(self):
+		response = self.enviar_movimentacao('entrada', 4)
+
+		self.assertRedirects(response, reverse('relatorio_movimentacoes'))
+		self.lote.refresh_from_db()
+		self.assertEqual(self.lote.quantidade, 14)
+		self.assertEqual(Movimentacao.objects.get().quantidade, 4)
+
+	def test_saida_diminui_saldo_e_registra_historico(self):
+		response = self.enviar_movimentacao('saida', 3)
+
+		self.assertRedirects(response, reverse('relatorio_movimentacoes'))
+		self.lote.refresh_from_db()
+		self.assertEqual(self.lote.quantidade, 7)
+		self.assertEqual(Movimentacao.objects.get().tipo, Movimentacao.Tipo.SAIDA)
+
+	def test_saida_maior_que_saldo_e_rejeitada_sem_alteracoes(self):
+		response = self.enviar_movimentacao('saida', 11)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'excede o saldo atual de 10')
+		self.lote.refresh_from_db()
+		self.assertEqual(self.lote.quantidade, 10)
+		self.assertFalse(Movimentacao.objects.exists())
+
+	def test_lote_vencido_rejeita_entrada_e_saida(self):
+		self.lote.data_validade = timezone.localdate() - timedelta(days=1)
+		self.lote.save(update_fields=['data_validade'])
+
+		for tipo in ('entrada', 'saida'):
+			with self.subTest(tipo=tipo):
+				response = self.enviar_movimentacao(tipo, 1)
+				self.assertEqual(response.status_code, 200)
+				self.assertContains(response, 'entradas nem saídas em um lote vencido')
+
+		self.lote.refresh_from_db()
+		self.assertEqual(self.lote.quantidade, 10)
+		self.assertFalse(Movimentacao.objects.exists())
+
+	def test_registrar_movimentacao_exige_login_e_permissao(self):
+		self.client.logout()
+		resposta_anonima = self.client.post(reverse('registrar_movimentacao'))
+		self.assertRedirects(
+			resposta_anonima,
+			f'/?next={reverse("registrar_movimentacao")}',
+		)
+
+		self.client.force_login(self.user)
+		self.user.user_permissions.clear()
+		resposta_sem_permissao = self.client.post(reverse('registrar_movimentacao'))
+		self.assertEqual(resposta_sem_permissao.status_code, 403)
+
+	def test_cadastrar_lote_cria_entrada_inicial(self):
+		permissao = Permission.objects.get(
+			content_type__app_label='estoque',
+			codename='add_lote',
+		)
+		self.user.user_permissions.add(permissao)
+		hoje = timezone.localdate()
+		response = self.client.post(
+			reverse('cadastrar_lote'),
+			{
+				'medicamento': self.medicamento.pk,
+				'numero_lote': 'NOVO-001',
+				'quantidade': 6,
+				'data_fabricacao': (hoje - timedelta(days=10)).isoformat(),
+				'data_validade': (hoje + timedelta(days=100)).isoformat(),
+			},
+			follow=True,
+		)
+
+		self.assertRedirects(response, reverse('cadastrar_lote'))
+		movimentacao = Movimentacao.objects.get(lote__numero_lote='NOVO-001')
+		self.assertEqual(movimentacao.tipo, Movimentacao.Tipo.ENTRADA)
+		self.assertEqual(movimentacao.quantidade, 6)
+		self.assertEqual(movimentacao.observacao, 'Entrada inicial do lote')
+		self.assertContains(response, 'role="status"')
+		self.assertContains(response, 'Sucesso: Lote cadastrado com sucesso.')
+
+	def test_cadastro_lote_rejeita_quantidade_zero(self):
+		permissao = Permission.objects.get(
+			content_type__app_label='estoque',
+			codename='add_lote',
+		)
+		self.user.user_permissions.add(permissao)
+		hoje = timezone.localdate()
+		response = self.client.post(
+			reverse('cadastrar_lote'),
+			{
+				'medicamento': self.medicamento.pk,
+				'numero_lote': 'ZERO-001',
+				'quantidade': 0,
+				'data_fabricacao': (hoje - timedelta(days=10)).isoformat(),
+				'data_validade': (hoje + timedelta(days=100)).isoformat(),
+			},
+		)
+		self.assertEqual(response.status_code, 200)
+		self.assertFalse(Lote.objects.filter(numero_lote='ZERO-001').exists())
+
+
+class ReposicaoTests(TestCase):
+	def setUp(self):
+		user_model = get_user_model()
+		self.user = user_model.objects.create_user(
+			username='consulta',
+			password='test-password',
+		)
+		self.client.force_login(self.user)
+		self.hoje = timezone.localdate()
+
+	def criar_medicamento_com_lote(self, nome, minimo, quantidade, validade):
+		medicamento = Medicamento.objects.create(
+			nome=nome,
+			principio_ativo='Ativo de teste',
+			concentracao='100 mg',
+			forma_farmaceutica='Comprimido',
+			estoque_minimo=minimo,
+		)
+		Lote.objects.create(
+			medicamento=medicamento,
+			numero_lote=f'REP-{nome}',
+			quantidade=quantidade,
+			data_fabricacao=self.hoje - timedelta(days=30),
+			data_validade=validade,
+		)
+		return medicamento
+
+	def test_alerta_abaixo_do_minimo_e_lote_vencido_nao_conta(self):
+		abaixo = self.criar_medicamento_com_lote(
+			'Abaixo', 10, 7, self.hoje + timedelta(days=20)
+		)
+		self.criar_medicamento_com_lote(
+			'Igual', 10, 10, self.hoje + timedelta(days=20)
+		)
+		self.criar_medicamento_com_lote(
+			'Acima', 10, 12, self.hoje + timedelta(days=20)
+		)
+		vencido = self.criar_medicamento_com_lote(
+			'Vencido', 10, 20, self.hoje - timedelta(days=1)
+		)
+
+		response = self.client.get(reverse('dashboard'))
+		alertas = {item.nome: item for item in response.context['medicamentos_reposicao']}
+		self.assertEqual(set(alertas), {abaixo.nome, vencido.nome})
+		self.assertEqual(alertas[abaixo.nome].saldo_disponivel, 7)
+		self.assertEqual(alertas[abaixo.nome].quantidade_faltante, 3)
+		self.assertEqual(alertas[vencido.nome].saldo_disponivel, 0)
+		self.assertContains(response, 'Reposição necessária')
+
+
+class RelatorioMovimentacoesTests(TestCase):
+	def setUp(self):
+		user_model = get_user_model()
+		self.user = user_model.objects.create_user(
+			username='relatorio',
+			password='test-password',
+		)
+		self.client.force_login(self.user)
+		hoje = timezone.localdate()
+		self.medicamento_a = Medicamento.objects.create(
+			nome='Medicamento A', principio_ativo='Ativo A',
+			concentracao='10 mg', forma_farmaceutica='Comprimido',
+		)
+		self.medicamento_b = Medicamento.objects.create(
+			nome='Medicamento B', principio_ativo='Ativo B',
+			concentracao='20 mg', forma_farmaceutica='Xarope',
+		)
+		self.lote_a = self.criar_lote(self.medicamento_a, 'REL-A', hoje)
+		self.lote_b = self.criar_lote(self.medicamento_b, 'REL-B', hoje)
+		self.criar_movimentacao(self.lote_a, 'entrada', hoje - timedelta(days=5))
+		self.criar_movimentacao(self.lote_a, 'saida', hoje - timedelta(days=2))
+		self.criar_movimentacao(self.lote_b, 'entrada', hoje)
+
+	def criar_lote(self, medicamento, numero, hoje):
+		return Lote.objects.create(
+			medicamento=medicamento,
+			numero_lote=numero,
+			quantidade=10,
+			data_fabricacao=hoje - timedelta(days=30),
+			data_validade=hoje + timedelta(days=90),
+		)
+
+	def criar_movimentacao(self, lote, tipo, dia):
+		movimentacao = Movimentacao.objects.create(
+			lote=lote,
+			tipo=tipo,
+			quantidade=2,
+			usuario=self.user,
+		)
+		data_hora = timezone.make_aware(
+			datetime.combine(dia, time(hour=12)),
+			timezone.get_current_timezone(),
+		)
+		Movimentacao.objects.filter(pk=movimentacao.pk).update(data_hora=data_hora)
+		return movimentacao
+
+	def test_relatorio_filtra_por_tipo_medicamento_e_periodo(self):
+		response_tipo = self.client.get(
+			reverse('relatorio_movimentacoes'), {'tipo': 'saida'}
+		)
+		self.assertEqual(response_tipo.context['pagina'].paginator.count, 1)
+
+		response_medicamento = self.client.get(
+			reverse('relatorio_movimentacoes'),
+			{'medicamento': self.medicamento_a.pk},
+		)
+		self.assertEqual(response_medicamento.context['pagina'].paginator.count, 2)
+
+		hoje = timezone.localdate()
+		response_periodo = self.client.get(
+			reverse('relatorio_movimentacoes'),
+			{
+				'data_inicial': (hoje - timedelta(days=3)).isoformat(),
+				'data_final': hoje.isoformat(),
+			},
+		)
+		self.assertEqual(response_periodo.context['pagina'].paginator.count, 2)
+		self.assertContains(response_periodo, '<caption>')
+		self.assertContains(response_periodo, 'scope="col"')
+
+	def test_relatorio_acessivel_a_usuario_logado_sem_permissao(self):
+		self.assertEqual(
+			self.client.get(reverse('relatorio_movimentacoes')).status_code,
+			200,
+		)
+
+
+class AcessibilidadeEDataTests(TestCase):
+	def test_login_tem_labels_associadas(self):
+		response = self.client.get('/')
+		conteudo = response.content.decode()
+		self.assertRegex(conteudo, r'<label[^>]+for="id_username"')
+		self.assertRegex(conteudo, r'<label[^>]+for="id_password"')
+		self.assertContains(response, 'autocomplete="username"')
+		self.assertContains(response, 'autocomplete="current-password"')
+
+	def test_login_informa_erros_com_role_alert(self):
+		response = self.client.post(
+			'/', {'username': 'invalido', 'password': 'senha-incorreta'}
+		)
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'role="alert"')
+		self.assertContains(response, 'Erro:')
+
+	def test_paginas_principais_tem_um_h1(self):
+		user = get_user_model().objects.create_superuser(
+			username='a11y-admin', email='admin@example.com', password='test-password'
+		)
+		medicamento = Medicamento.objects.create(
+			nome='Teste de título', principio_ativo='Ativo',
+			concentracao='10 mg', forma_farmaceutica='Comprimido',
+		)
+		hoje = timezone.localdate()
+		lote = Lote.objects.create(
+			medicamento=medicamento, numero_lote='H1-001', quantidade=5,
+			data_fabricacao=hoje - timedelta(days=20),
+			data_validade=hoje + timedelta(days=90),
+		)
+		self.client.force_login(user)
+		urls = [
+			'/', reverse('dashboard'), reverse('estoque'),
+			reverse('cadastrar_medicamento'),
+			reverse('editar_medicamento', args=[medicamento.pk]),
+			reverse('medicamentos_inativos'), reverse('listar_lotes'),
+			reverse('cadastrar_lote'), reverse('editar_lote', args=[lote.pk]),
+			reverse('registrar_movimentacao'), reverse('relatorio_movimentacoes'),
+		]
+		for url in urls:
+			with self.subTest(url=url):
+				response = self.client.get(url)
+				self.assertEqual(response.status_code, 200)
+				self.assertEqual(
+					len(re.findall(r'<h1(?:\s|>)', response.content.decode())),
+					1,
+				)
+
+	def test_imagem_informativa_tem_alt_descritivo(self):
+		user = get_user_model().objects.create_user(
+			username='image-reader', password='test-password'
+		)
+		self.client.force_login(user)
+		Medicamento.objects.create(
+			nome='Dipirona', principio_ativo='Dipirona', concentracao='500 mg',
+			forma_farmaceutica='Comprimido', imagem='medicamentos/dipirona.png',
+		)
+		response = self.client.get(reverse('estoque'))
+		self.assertContains(response, 'alt="Embalagem de Dipirona 500 mg"')
+
+	def test_calculo_de_validade_respeita_fuso_de_maceio(self):
+		instante_utc = datetime(2026, 12, 6, 1, tzinfo=ZoneInfo('UTC'))
+		with timezone.override('America/Maceio'):
+			with patch('django.utils.timezone.now', return_value=instante_utc):
+				self.assertEqual(
+					calcular_tempo_validade(date(2026, 12, 5)),
+					'Vence hoje',
+				)
+
+
+class FixtureDemoTests(TestCase):
+	fixtures = ['dados_demo.json']
+
+	def test_fixture_popula_medicamentos_e_lotes_sem_arquivos(self):
+		self.assertEqual(Medicamento.objects.count(), 2)
+		self.assertEqual(Lote.objects.count(), 3)
+		self.assertEqual(Movimentacao.objects.count(), 3)
+		self.assertFalse(Medicamento.objects.exclude(imagem='').exists())
+		self.assertFalse(Medicamento.objects.exclude(bula_pdf='').exists())
