@@ -2,13 +2,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
-from django.db.models import OuterRef, Subquery
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import F, OuterRef, Q, Subquery, Sum
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
-from .models import Medicamento, Lote
-from .forms import MedicamentoForm, LoteForm
+from .models import Medicamento, Lote, Movimentacao
+from .forms import (
+    FiltroMovimentacaoForm,
+    LoteForm,
+    MedicamentoForm,
+    MovimentacaoForm,
+)
 
 
 def calcular_tempo_validade(data_validade):
@@ -111,15 +118,40 @@ def dashboard(request):
             else 'upcoming'
         )
 
+    medicamentos_reposicao = list(
+        Medicamento.objects.filter(ativo=True, estoque_minimo__gt=0)
+        .annotate(
+            saldo_disponivel=Sum(
+                'lotes__quantidade',
+                filter=Q(lotes__data_validade__gte=hoje),
+                default=0,
+            )
+        )
+        .filter(saldo_disponivel__lt=F('estoque_minimo'))
+        .order_by('nome')
+    )
+    for medicamento in medicamentos_reposicao:
+        medicamento.quantidade_faltante = (
+            medicamento.estoque_minimo - medicamento.saldo_disponivel
+        )
+
     return render(request, 'estoque/dashboard.html', {
         'medicamentos_alerta': medicamentos_alerta,
         'lotes_alerta': lotes_alerta,
+        'medicamentos_reposicao': medicamentos_reposicao,
     })
 
 
 @login_required
 def estoque(request):
-    medicamentos = Medicamento.objects.filter(ativo=True)
+    hoje = timezone.localdate()
+    medicamentos = Medicamento.objects.filter(ativo=True).annotate(
+        saldo_disponivel=Sum(
+            'lotes__quantidade',
+            filter=Q(lotes__data_validade__gte=hoje),
+            default=0,
+        )
+    )
 
     return render(request, 'estoque/estoque.html', {
         'medicamentos': medicamentos
@@ -134,6 +166,7 @@ def cadastrar_medicamento(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, 'Medicamento cadastrado com sucesso.')
             return redirect('estoque')
 
     else:
@@ -251,7 +284,15 @@ def cadastrar_lote(request):
         form = LoteForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                lote = form.save()
+                Movimentacao.objects.create(
+                    lote=lote,
+                    tipo=Movimentacao.Tipo.ENTRADA,
+                    quantidade=lote.quantidade,
+                    usuario=request.user,
+                    observacao='Entrada inicial do lote',
+                )
 
             messages.success(
                 request,
@@ -295,9 +336,99 @@ def editar_lote(request, id):
 @require_POST
 def excluir_lote(request, id):
     lote = get_object_or_404(Lote, id=id)
-    lote.delete()
-    messages.success(request, 'Lote excluído com sucesso.')
+    try:
+        lote.delete()
+        messages.success(request, 'Lote excluído com sucesso.')
+    except ProtectedError:
+        messages.error(
+            request,
+            'Não é possível remover este lote porque há movimentações vinculadas; o histórico foi preservado.',
+        )
     return redirect('listar_lotes')
+
+
+@login_required
+@permission_required('estoque.add_movimentacao', raise_exception=True)
+def registrar_movimentacao(request):
+    form = MovimentacaoForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        dados = form.cleaned_data
+        with transaction.atomic():
+            lote = Lote.objects.select_for_update().select_related(
+                'medicamento'
+            ).get(pk=dados['lote'].pk)
+            hoje = timezone.localdate()
+
+            if lote.data_validade < hoje:
+                form.add_error(
+                    'lote',
+                    'Não é possível registrar entradas nem saídas em um lote vencido.',
+                )
+            elif (
+                dados['tipo'] == Movimentacao.Tipo.SAIDA
+                and dados['quantidade'] > lote.quantidade
+            ):
+                form.add_error(
+                    'quantidade',
+                    f'A saída solicitada excede o saldo atual de {lote.quantidade}.',
+                )
+            else:
+                if dados['tipo'] == Movimentacao.Tipo.ENTRADA:
+                    lote.quantidade += dados['quantidade']
+                else:
+                    lote.quantidade -= dados['quantidade']
+                lote.save(update_fields=['quantidade'])
+                Movimentacao.objects.create(
+                    lote=lote,
+                    tipo=dados['tipo'],
+                    quantidade=dados['quantidade'],
+                    usuario=request.user,
+                    observacao=dados['observacao'],
+                )
+                messages.success(request, 'Movimentação registrada com sucesso.')
+                return redirect('relatorio_movimentacoes')
+
+    return render(request, 'estoque/registrar_movimentacao.html', {
+        'form': form,
+    })
+
+
+@login_required
+def relatorio_movimentacoes(request):
+    form = FiltroMovimentacaoForm(request.GET or None)
+    movimentacoes = Movimentacao.objects.select_related(
+        'lote__medicamento', 'usuario'
+    )
+    if form.is_valid():
+        dados = form.cleaned_data
+        if dados['medicamento']:
+            movimentacoes = movimentacoes.filter(
+                lote__medicamento=dados['medicamento']
+            )
+        if dados['tipo']:
+            movimentacoes = movimentacoes.filter(tipo=dados['tipo'])
+        if dados['data_inicial']:
+            movimentacoes = movimentacoes.filter(
+                data_hora__date__gte=dados['data_inicial']
+            )
+        if dados['data_final']:
+            movimentacoes = movimentacoes.filter(
+                data_hora__date__lte=dados['data_final']
+            )
+
+    total_entradas = movimentacoes.filter(
+        tipo=Movimentacao.Tipo.ENTRADA
+    ).aggregate(total=Sum('quantidade'))['total'] or 0
+    total_saidas = movimentacoes.filter(
+        tipo=Movimentacao.Tipo.SAIDA
+    ).aggregate(total=Sum('quantidade'))['total'] or 0
+    pagina = Paginator(movimentacoes, 20).get_page(request.GET.get('pagina'))
+    return render(request, 'estoque/relatorio_movimentacoes.html', {
+        'form': form,
+        'pagina': pagina,
+        'total_entradas': total_entradas,
+        'total_saidas': total_saidas,
+    })
 
 
 @login_required

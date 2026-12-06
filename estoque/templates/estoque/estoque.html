@@ -9,26 +9,16 @@
     <link rel="stylesheet" href="{% static 'estoque/css/estoque.css' %}">
     <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
     <link rel="stylesheet" href="{% static 'estoque/css/site-header.css' %}">
-    <script src="{% static 'estoque/js/estoque.js' %}" defer></script>
 </head>
 <body>
 
     {% include "estoque/_site_header.html" with nav_area="stock" %}
 
-    <main>
-
-        {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endif %}
-
+    <main id="conteudo">
+        <h1>Estoque de medicamentos</h1>
+        {% include "estoque/_mensagens.html" %}
         <section>
-            <h2>Estoque</h2>
-        </section>
-
-        <section>
-            <h3>Produtos cadastrados:</h3>
+            <h2>Produtos cadastrados</h2>
             <!-- O script de busca compara o texto digitado com o atributo data-search de cada cartão. -->
             <div class="inventory-search">
                 <label for="buscar-medicamento">Pesquisar medicamentos</label>
@@ -50,11 +40,11 @@
 
                         {% if medicamento.imagem %}
                             <img src="{{ medicamento.imagem.url }}"
-                                 alt="{{ medicamento.nome }}"
+                                 alt="Embalagem de {{ medicamento.nome }} {{ medicamento.concentracao }}"
                                  width="120">
                         {% endif %}
 
-                        <h4>{{ medicamento.nome }}</h4>
+                        <h3>{{ medicamento.nome }}</h3>
 
                         <p>
                             Princípio ativo: {{ medicamento.principio_ativo }}
@@ -71,22 +61,28 @@
                         <p>
                             Estoque mínimo: {{ medicamento.estoque_minimo }}
                         </p>
+                        <p>Saldo disponível: {{ medicamento.saldo_disponivel }}</p>
+                        {% if medicamento.estoque_minimo > 0 and medicamento.saldo_disponivel < medicamento.estoque_minimo %}
+                            <p class="low-stock-label">Estoque baixo: {{ medicamento.saldo_disponivel }} de {{ medicamento.estoque_minimo }}</p>
+                        {% endif %}
 
                         {% if perms.estoque.change_medicamento %}
 
                             <a href="{% url 'editar_medicamento' medicamento.id %}">
-                                Editar
+                                Editar<span class="visually-hidden"> {{ medicamento.nome }}</span>
                             </a>
 
                             <button
                                 type="button"
-                                onclick="document.getElementById('modal-remover-{{ medicamento.id }}').showModal()">
+                                data-dialog-open="modal-remover-{{ medicamento.id }}"
+                                aria-haspopup="dialog"
+                                aria-label="Abrir opções para {{ medicamento.nome }}">
                                 Remover
                             </button>
 
-                            <dialog id="modal-remover-{{ medicamento.id }}">
+                            <dialog id="modal-remover-{{ medicamento.id }}" aria-labelledby="titulo-remover-{{ medicamento.id }}">
 
-                                <h3>Remover medicamento</h3>
+                                <h3 id="titulo-remover-{{ medicamento.id }}">Remover medicamento</h3>
 
                                 <p>
                                     O que deseja fazer com {{ medicamento.nome }}?
@@ -94,13 +90,15 @@
 
                                 <button
                                     type="button"
-                                    onclick="document.getElementById('modal-remover-{{ medicamento.id }}').close()">
+                                    data-dialog-close
+                                    data-dialog-safe
+                                    autofocus>
                                     Cancelar
                                 </button>
 
                                 <form method="POST" action="{% url 'inativar_medicamento' medicamento.id %}">
                                     {% csrf_token %}
-                                    <button type="submit">
+                                    <button type="submit" aria-label="Inativar {{ medicamento.nome }}">
                                         Apenas inativar
                                     </button>
                                 </form>
@@ -114,7 +112,7 @@
 
                                         {% csrf_token %}
 
-                                        <button type="submit">
+                                        <button type="submit" aria-label="Excluir permanentemente {{ medicamento.nome }}">
                                             Excluir permanentemente
                                         </button>
 
@@ -142,6 +140,6 @@
         </section>
 
     </main>
-
+    {% include "estoque/_scripts.html" %}
 </body>
 </html>

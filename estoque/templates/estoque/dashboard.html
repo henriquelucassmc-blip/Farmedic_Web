@@ -12,15 +12,16 @@
 </head>
 <body>
     {% include "estoque/_site_header.html" %}
-    <h2>Bem-vindo ao sistema!</h2>
-    <main>
+    <main id="conteudo">
+        <h1>Painel de controle</h1>
+        {% include "estoque/_mensagens.html" %}
         <section class="expiry-section">
-            <h3>Medicamentos vencidos ou a vencer</h3>
+            <h2>Medicamentos vencidos ou a vencer</h2>
             <!-- A lista horizontal mantém os alertas compactos em telas pequenas. -->
             <div class="expiry-scroller" role="list" aria-label="Medicamentos com alerta de validade" tabindex="0">
                 {% for medicamento in medicamentos_alerta %}
                     <article class="expiry-card" role="listitem">
-                        <h4>{{ medicamento.nome }}</h4>
+                        <h3>{{ medicamento.nome }}</h3>
                         <p>Lote: {{ medicamento.numero_lote_alerta }}</p>
                         <p>Validade: {{ medicamento.validade_alerta|date:"d/m/Y" }}</p>
                         <strong class="expiry-status expiry-status--{{ medicamento.status_validade }}">{{ medicamento.tempo_validade }}</strong>
@@ -32,12 +33,12 @@
         </section>
 
         <section class="expiry-section">
-            <h3>Lotes vencidos ou a vencer</h3>
+            <h2>Lotes vencidos ou a vencer</h2>
             <!-- A lista é separada do resumo por medicamento, pois cada um pode ter vários lotes. -->
             <div class="expiry-scroller" role="list" aria-label="Lotes com alerta de validade" tabindex="0">
                 {% for lote in lotes_alerta %}
                     <article class="expiry-card" role="listitem">
-                        <h4>{{ lote.medicamento.nome }}</h4>
+                        <h3>{{ lote.medicamento.nome }}</h3>
                         <p>Número do lote: {{ lote.numero_lote }}</p>
                         <p>Quantidade: {{ lote.quantidade }}</p>
                         <p>Validade: {{ lote.data_validade|date:"d/m/Y" }}</p>
@@ -48,6 +49,23 @@
                 {% endfor %}
             </div>
         </section>
+        <section class="replenishment-section" aria-labelledby="titulo-reposicao">
+            <h2 id="titulo-reposicao">Reposição necessária</h2>
+            {% if medicamentos_reposicao %}
+                <ul>
+                    {% for medicamento in medicamentos_reposicao %}
+                        <li>
+                            <strong>{{ medicamento.nome }}</strong>:
+                            saldo disponível {{ medicamento.saldo_disponivel }} de {{ medicamento.estoque_minimo }};
+                            faltam {{ medicamento.quantidade_faltante }} unidades.
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Nenhum medicamento abaixo do estoque mínimo.</p>
+            {% endif %}
+        </section>
     </main>
+    {% include "estoque/_scripts.html" %}
 </body>
 </html>

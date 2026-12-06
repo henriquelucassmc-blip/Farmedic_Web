@@ -14,34 +14,36 @@
 
 {% include "estoque/_site_header.html" with nav_area="lots" %}
 
-<main>
+<main id="conteudo">
     <section class="page-title-card">
-        <h2>Controle de validade</h2>
+        <h1>Controle de validade</h1>
     </section>
+    {% include "estoque/_mensagens.html" %}
 
     <section class="registered-lots">
-        <h3>Lotes cadastrados:</h3>
+        <h2>Lotes cadastrados</h2>
         <!-- As ações só aparecem quando o usuário conectado tem a permissão correspondente. -->
         {% for lote in lotes %}
             <article>
-                <h2>{{ lote.medicamento.nome }}</h2>
+                <h3>{{ lote.medicamento.nome }}</h3>
 
             <div class="lot-actions">
                 {% if perms.estoque.change_lote %}
-                    <a class="edit-lot" href="{% url 'editar_lote' lote.id %}">Editar</a>
+                    <a class="edit-lot" href="{% url 'editar_lote' lote.id %}">Editar<span class="visually-hidden"> lote {{ lote.numero_lote }} de {{ lote.medicamento.nome }}</span></a>
                 {% endif %}
                 {% if perms.estoque.delete_lote %}
                     <button
                         class="delete-lot"
                         type="button"
                         aria-haspopup="dialog"
-                        onclick="document.getElementById('modal-excluir-lote-{{ lote.id }}').showModal()">
+                        aria-label="Remover lote {{ lote.numero_lote }} de {{ lote.medicamento.nome }}"
+                        data-dialog-open="modal-excluir-lote-{{ lote.id }}">
                         Remover
                     </button>
                     <dialog id="modal-excluir-lote-{{ lote.id }}" aria-labelledby="titulo-excluir-lote-{{ lote.id }}">
                         <h3 id="titulo-excluir-lote-{{ lote.id }}">Remover lote</h3>
                         <p>Tem certeza que deseja remover o lote {{ lote.numero_lote }} de {{ lote.medicamento.nome }}?</p>
-                        <button class="cancel-delete" type="button" onclick="document.getElementById('modal-excluir-lote-{{ lote.id }}').close()">
+                        <button class="cancel-delete" type="button" data-dialog-close data-dialog-safe autofocus>
                             Cancelar
                         </button>
                         <form method="POST" action="{% url 'excluir_lote' lote.id %}">
@@ -65,6 +67,6 @@
         {% endfor %}
     </section>
 </main>
-
+{% include "estoque/_scripts.html" %}
 </body>
 </html>

@@ -15,4 +15,6 @@ path('estoque/lotes/cadastrar/', views.cadastrar_lote, name='cadastrar_lote'),
 path('estoque/lotes/editar/<int:id>/', views.editar_lote, name='editar_lote'),
 path('estoque/lotes/excluir/<int:id>/', views.excluir_lote, name='excluir_lote'),
 path('estoque/lotes/', views.listar_lotes, name='listar_lotes'),
+path('movimentacoes/registrar/', views.registrar_movimentacao, name='registrar_movimentacao'),
+path('movimentacoes/', views.relatorio_movimentacoes, name='relatorio_movimentacoes'),
 ]

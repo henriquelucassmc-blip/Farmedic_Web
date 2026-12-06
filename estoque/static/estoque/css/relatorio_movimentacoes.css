@@ -1,0 +1,116 @@
+main[id="conteudo"] > section {
+	margin: 0 0 24px;
+}
+
+main[id="conteudo"] h2 {
+	margin: 0 0 12px;
+	font-size: 1.25rem;
+}
+
+main[id="conteudo"] section form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+	align-items: end;
+	gap: 12px;
+	padding: 18px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: var(--white);
+}
+
+main[id="conteudo"] section form .form-field {
+	margin: 0;
+}
+
+main[id="conteudo"] section form button,
+main[id="conteudo"] section form a {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	padding: 8px 14px;
+	border: 2px solid var(--green);
+	border-radius: 4px;
+	color: var(--green-dark);
+	background: var(--white);
+	font: inherit;
+	font-weight: 650;
+}
+
+main[id="conteudo"] section form button {
+	color: var(--white);
+	background: var(--green);
+	cursor: pointer;
+}
+
+.movement-totals {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px 24px;
+}
+
+.movement-totals h2 {
+	width: 100%;
+}
+
+.movement-totals p {
+	margin: 0;
+	padding: 10px 0;
+}
+
+.table-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	background: var(--white);
+}
+
+table {
+	width: 100%;
+	min-width: 900px;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+caption {
+	padding: 14px;
+	color: var(--ink);
+	font-weight: 700;
+	text-align: left;
+}
+
+th,
+td {
+	padding: 12px;
+	border: 1px solid #718078;
+	vertical-align: top;
+}
+
+th {
+	color: #ffffff;
+	background: #10543b;
+}
+
+tbody tr:nth-child(even) {
+	background: #f3f7f5;
+}
+
+.pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.pagination a {
+	display: inline-flex;
+	align-items: center;
+	padding: 8px 12px;
+	border: 1px solid var(--green);
+	border-radius: 4px;
+	color: var(--green-dark);
+	background: var(--white);
+}

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Medicamento, Lote
+from .models import Medicamento, Lote, Movimentacao
 
 
 @admin.register(Medicamento)
@@ -25,3 +25,10 @@ class LoteAdmin(admin.ModelAdmin):
 
     search_fields = ('numero_lote',)
     list_filter = ('data_validade',)
+
+
+@admin.register(Movimentacao)
+class MovimentacaoAdmin(admin.ModelAdmin):
+    list_display = ('data_hora', 'lote', 'tipo', 'quantidade', 'usuario')
+    list_filter = ('tipo', 'data_hora')
+    search_fields = ('lote__numero_lote', 'lote__medicamento__nome')

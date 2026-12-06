@@ -1,8 +1,9 @@
+from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
 class Medicamento(models.Model):
-    ativo = models.BooleanField(default=True)
     nome = models.CharField(max_length=150)
     principio_ativo = models.CharField(max_length=150)
     concentracao = models.CharField(max_length=50)
@@ -50,3 +51,33 @@ class Lote(models.Model):
 
     def __str__(self):
         return f"{self.medicamento.nome} - {self.numero_lote}"
+
+
+class Movimentacao(models.Model):
+    class Tipo(models.TextChoices):
+        ENTRADA = 'entrada', 'Entrada'
+        SAIDA = 'saida', 'Saída'
+
+    lote = models.ForeignKey(
+        Lote,
+        on_delete=models.PROTECT,
+        related_name='movimentacoes',
+    )
+    tipo = models.CharField(max_length=7, choices=Tipo.choices)
+    quantidade = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)],
+    )
+    data_hora = models.DateTimeField(auto_now_add=True)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    observacao = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ('-data_hora',)
+
+    def __str__(self):
+        return f'{self.get_tipo_display()} - {self.lote} ({self.quantidade})'
