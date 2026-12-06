@@ -1,0 +1,105 @@
+[
+  {
+    "model": "estoque.medicamento",
+    "pk": 1,
+    "fields": {
+      "nome": "Dipirona 500 mg",
+      "principio_ativo": "Dipirona monoidratada",
+      "concentracao": "500 mg",
+      "forma_farmaceutica": "Comprimido",
+      "ativo": true,
+      "volume": "",
+      "apresentacao": "Caixa com 10 comprimidos",
+      "indicacao": "Medicamento de demonstração para controle de estoque.",
+      "descricao": "Registro de exemplo sem arquivo de imagem ou bula.",
+      "bula_texto": "",
+      "estoque_minimo": 20
+    }
+  },
+  {
+    "model": "estoque.medicamento",
+    "pk": 2,
+    "fields": {
+      "nome": "Paracetamol 750 mg",
+      "principio_ativo": "Paracetamol",
+      "concentracao": "750 mg",
+      "forma_farmaceutica": "Comprimido",
+      "ativo": true,
+      "volume": "",
+      "apresentacao": "Caixa com 20 comprimidos",
+      "indicacao": "Medicamento de demonstração para controle de estoque.",
+      "descricao": "Registro de exemplo sem arquivo de imagem ou bula.",
+      "bula_texto": "",
+      "estoque_minimo": 10
+    }
+  },
+  {
+    "model": "estoque.lote",
+    "pk": 1,
+    "fields": {
+      "medicamento": 1,
+      "numero_lote": "DIP-DEMO-01",
+      "quantidade": 12,
+      "data_fabricacao": "2026-01-15",
+      "data_validade": "2028-01-15"
+    }
+  },
+  {
+    "model": "estoque.lote",
+    "pk": 2,
+    "fields": {
+      "medicamento": 1,
+      "numero_lote": "DIP-DEMO-02",
+      "quantidade": 16,
+      "data_fabricacao": "2026-03-10",
+      "data_validade": "2028-03-10"
+    }
+  },
+  {
+    "model": "estoque.lote",
+    "pk": 3,
+    "fields": {
+      "medicamento": 2,
+      "numero_lote": "PAR-DEMO-01",
+      "quantidade": 24,
+      "data_fabricacao": "2026-02-01",
+      "data_validade": "2027-12-01"
+    }
+  },
+  {
+    "model": "estoque.movimentacao",
+    "pk": 1,
+    "fields": {
+      "lote": 1,
+      "tipo": "entrada",
+      "quantidade": 12,
+      "data_hora": "2026-12-05T12:00:00-03:00",
+      "usuario": null,
+      "observacao": "Entrada inicial do lote"
+    }
+  },
+  {
+    "model": "estoque.movimentacao",
+    "pk": 2,
+    "fields": {
+      "lote": 2,
+      "tipo": "entrada",
+      "quantidade": 16,
+      "data_hora": "2026-12-05T12:00:00-03:00",
+      "usuario": null,
+      "observacao": "Entrada inicial do lote"
+    }
+  },
+  {
+    "model": "estoque.movimentacao",
+    "pk": 3,
+    "fields": {
+      "lote": 3,
+      "tipo": "entrada",
+      "quantidade": 24,
+      "data_hora": "2026-12-05T12:00:00-03:00",
+      "usuario": null,
+      "observacao": "Entrada inicial do lote"
+    }
+  }
+]
