@@ -100,6 +100,28 @@ body > .site-header .brand-logo img {
 	margin: 0;
 }
 
+.site-header .skip-link {
+	position: static;
+	display: inline-flex;
+	flex: 0 0 auto;
+	min-height: 44px;
+	align-items: center;
+	transform: none;
+	padding: 0 12px;
+	border: 2px solid var(--green, #176b4b);
+	border-radius: 6px;
+	color: var(--green, #176b4b);
+	background: var(--white, #ffffff);
+	font-size: 1rem;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.site-header .skip-link:focus-visible {
+	outline: 3px solid var(--blue, #28677a);
+	outline-offset: 3px;
+}
+
 .site-header .logout-button {
 	min-height: 44px;
 	padding: 0 14px;
@@ -137,8 +159,46 @@ body > .site-header .brand-logo img {
 }
 
 @media (max-width: 520px) {
+	html {
+		width: 100%;
+		max-width: 100vw;
+		overflow-x: clip;
+	}
+
+	body {
+		width: 100%;
+		max-width: 100vw;
+		min-width: 0;
+	}
+
 	.site-header-inner {
-		gap: 16px;
+		flex-wrap: nowrap;
+		gap: 12px;
+		padding: 8px 0;
+	}
+
+	.site-header-actions {
+		flex: 1 1 0%;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding: 4px 3px;
+		scrollbar-width: none;
+	}
+
+	.site-header-actions::-webkit-scrollbar {
+		display: none;
+	}
+
+	.site-header .site-nav {
+		flex: 0 0 auto;
+		width: max-content;
+		overflow: visible;
+	}
+
+	.site-header .skip-link {
+		flex: 0 0 auto;
+		white-space: nowrap;
 	}
 
 	.site-header .site-nav {

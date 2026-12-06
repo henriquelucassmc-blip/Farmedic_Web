@@ -135,6 +135,50 @@ class InventorySearchTests(TestCase):
 		)
 		self.assertContains(response, 'estoque/js/estoque.js')
 
+	def test_inventory_card_links_to_medicine_details(self):
+		response = self.client.get(reverse('estoque'))
+
+		self.assertContains(
+			response,
+			f'href="{reverse("detalhe_medicamento", args=[self.medicamento.id])}"',
+		)
+
+	def test_medicine_details_show_product_and_valid_stock_without_price(self):
+		today = timezone.localdate()
+		self.medicamento.apresentacao = 'Caixa com 20 comprimidos'
+		self.medicamento.indicacao = 'Indicação de teste'
+		self.medicamento.descricao = 'Descrição completa de teste'
+		self.medicamento.bula_texto = 'Informações da bula'
+		self.medicamento.save()
+		Lote.objects.create(
+			medicamento=self.medicamento,
+			numero_lote='LOTE-VALIDO',
+			quantidade=8,
+			data_fabricacao=today - timedelta(days=30),
+			data_validade=today + timedelta(days=90),
+		)
+		Lote.objects.create(
+			medicamento=self.medicamento,
+			numero_lote='LOTE-VENCIDO',
+			quantidade=5,
+			data_fabricacao=today - timedelta(days=400),
+			data_validade=today - timedelta(days=1),
+		)
+
+		response = self.client.get(
+			reverse('detalhe_medicamento', args=[self.medicamento.id])
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.context['medicamento'].saldo_disponivel, 8)
+		self.assertContains(response, 'Caixa com 20 comprimidos')
+		self.assertContains(response, 'Indicação de teste')
+		self.assertContains(response, 'Descrição completa de teste')
+		self.assertContains(response, 'Informações da bula')
+		self.assertContains(response, 'LOTE-VALIDO')
+		self.assertContains(response, 'LOTE-VENCIDO')
+		self.assertNotContains(response, 'R$')
+
 
 class EditarLoteTests(TestCase):
 	def setUp(self):
@@ -526,10 +570,9 @@ class RelatorioMovimentacoesTests(TestCase):
 		self.assertContains(response_periodo, 'scope="col"')
 
 	def test_relatorio_acessivel_a_usuario_logado_sem_permissao(self):
-		self.assertEqual(
-			self.client.get(reverse('relatorio_movimentacoes')).status_code,
-			200,
-		)
+		response = self.client.get(reverse('relatorio_movimentacoes'))
+		self.assertEqual(response.status_code, 200)
+		self.assertNotContains(response, 'Registrar movimentação')
 
 	def test_acoes_do_filtro_ficam_agrupadas_na_mesma_linha(self):
 		response = self.client.get(reverse('relatorio_movimentacoes'))
@@ -537,8 +580,54 @@ class RelatorioMovimentacoesTests(TestCase):
 		self.assertContains(response, 'Aplicar filtros')
 		self.assertContains(response, 'Limpar filtros')
 
+	def test_registrar_movimentacao_aparece_somente_nas_paginas_de_movimentacoes(self):
+		permissao = Permission.objects.get(
+			content_type__app_label='estoque',
+			codename='add_movimentacao',
+		)
+		self.user.user_permissions.add(permissao)
+
+		relatorio = self.client.get(reverse('relatorio_movimentacoes'))
+		self.assertContains(relatorio, 'Registrar movimentação')
+		self.assertContains(
+			relatorio,
+			f'href="{reverse("registrar_movimentacao")}"',
+		)
+
+		for url in (
+			reverse('dashboard'),
+			reverse('estoque'),
+			reverse('listar_lotes'),
+		):
+			with self.subTest(url=url):
+				self.assertNotContains(
+					self.client.get(url),
+					'Registrar movimentação',
+				)
+
+		formulario = self.client.get(reverse('registrar_movimentacao'))
+		self.assertContains(formulario, 'Registrar movimentação')
+
 
 class AcessibilidadeEDataTests(TestCase):
+	def test_telas_de_cadastro_nao_repetem_link_de_volta_ao_estoque(self):
+		user = get_user_model().objects.create_superuser(
+			username='cadastro-admin',
+			email='cadastro@example.com',
+			password='test-password',
+		)
+		self.client.force_login(user)
+
+		for url in (
+			reverse('cadastrar_medicamento'),
+			reverse('cadastrar_lote'),
+		):
+			with self.subTest(url=url):
+				response = self.client.get(url)
+				self.assertEqual(response.status_code, 200)
+				self.assertNotContains(response, 'Voltar ao estoque')
+				self.assertContains(response, '<a href="/estoque/">Estoque</a>')
+
 	def test_login_tem_labels_associadas(self):
 		response = self.client.get('/')
 		conteudo = response.content.decode()

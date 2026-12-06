@@ -159,6 +159,36 @@ def estoque(request):
 
 
 @login_required
+def detalhe_medicamento(request, id):
+    hoje = timezone.localdate()
+    medicamento = get_object_or_404(
+        Medicamento.objects.annotate(
+            saldo_disponivel=Sum(
+                'lotes__quantidade',
+                filter=Q(lotes__data_validade__gte=hoje),
+                default=0,
+            )
+        ),
+        pk=id,
+    )
+    lotes = list(medicamento.lotes.order_by('data_validade', 'numero_lote'))
+
+    for lote in lotes:
+        lote.tempo_validade = calcular_tempo_validade(lote.data_validade)
+        lote.status_validade = (
+            'expired' if lote.data_validade < hoje
+            else 'today' if lote.data_validade == hoje
+            else 'available'
+        )
+
+    return render(request, 'estoque/detalhe_medicamento.html', {
+        'medicamento': medicamento,
+        'lotes': lotes,
+        'hoje': hoje,
+    })
+
+
+@login_required
 @permission_required('estoque.add_medicamento', raise_exception=True)
 def cadastrar_medicamento(request):
     if request.method == 'POST':

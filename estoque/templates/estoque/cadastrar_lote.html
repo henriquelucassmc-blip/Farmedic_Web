@@ -14,14 +14,11 @@
 
     {% include "estoque/_site_header.html" with nav_area="lots" %}
 
-    <main id="conteudo">
+    <main id="conteudo" tabindex="-1">
         <h1>{% if lote %}Editar lote{% else %}Cadastrar novo lote{% endif %}</h1>
 
         {% include "estoque/_mensagens.html" %}
         {% include "estoque/_resumo_erros_formulario.html" %}
-        <nav aria-label="Navegação da tela de lote">
-            <a href="{% url 'estoque' %}">Voltar ao estoque</a>
-        </nav>
 
         <form method="post">
             {% csrf_token %}

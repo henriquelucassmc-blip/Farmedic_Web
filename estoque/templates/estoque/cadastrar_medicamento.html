@@ -14,7 +14,7 @@
 
     {% include "estoque/_site_header.html" with nav_area="stock" %}
 
-    <main id="conteudo">
+    <main id="conteudo" tabindex="-1">
         <h1>Cadastrar medicamento</h1>
         {% include "estoque/_mensagens.html" %}
         {% include "estoque/_resumo_erros_formulario.html" %}
@@ -26,7 +26,6 @@
             {% endfor %}
             <button type="submit">Salvar medicamento</button>
         </form>
-        <a href="{% url 'estoque' %}">Voltar ao estoque</a>
     </main>
     {% include "estoque/_scripts.html" %}
 

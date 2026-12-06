@@ -204,12 +204,28 @@ main > section:first-of-type > .inventory-search {
 }
 
 main > section:first-of-type > .inventory-list {
-	display: contents;
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+	align-items: start;
+	gap: 12px;
+}
+
+.inventory-list.is-masonry {
+	display: block;
+	position: relative;
+}
+
+.inventory-list.is-masonry > [data-medicine-card] {
+	position: absolute;
+	margin: 0;
 }
 
 main article {
 	/* Cada cartão usa duas colunas para os detalhes, e a imagem ocupa ambas. */
 	display: grid;
+	position: relative;
+	width: 100%;
 	min-width: 0;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	column-gap: 10px;
@@ -281,6 +297,35 @@ main article > button:hover {
 main article > button {
 	border-color: #e3c9c3;
 	color: var(--danger);
+}
+
+main article > .medicine-card-details-link {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	display: block;
+	width: auto;
+	height: auto;
+	min-height: 0;
+	grid-column: auto;
+	grid-row: auto;
+	justify-self: stretch;
+	align-self: stretch;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+}
+
+main article > .medicine-card-details-link:hover {
+	background: transparent;
+}
+
+main article > a:not(.medicine-card-details-link),
+main article > button {
+	position: relative;
+	z-index: 2;
 }
 
 main article > button:hover {

@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ medicamento.nome }} | Farmedic</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estoque/img/Farmedic_simbolo_verde.svg' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/detalhe_medicamento.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
+    <link rel="stylesheet" href="{% static 'estoque/css/site-header.css' %}">
+</head>
+<body>
+    {% include "estoque/_site_header.html" with nav_area="stock" %}
+
+    <main id="conteudo" class="medicine-detail-page" tabindex="-1">
+        <a class="medicine-detail-back" href="{% url 'estoque' %}">Voltar ao estoque</a>
+
+        <section class="medicine-detail-hero" aria-labelledby="medicine-name">
+            <figure class="medicine-detail-image">
+                {% if medicamento.imagem %}
+                    <img src="{{ medicamento.imagem.url }}" alt="Embalagem de {{ medicamento.nome }} {{ medicamento.concentracao }}">
+                {% else %}
+                    <div class="medicine-image-placeholder" role="img" aria-label="Sem imagem cadastrada">Sem imagem cadastrada</div>
+                {% endif %}
+            </figure>
+
+            <div class="medicine-overview">
+                <p class="medicine-detail-eyebrow">Detalhes do medicamento</p>
+                <h1 id="medicine-name">{{ medicamento.nome }}</h1>
+                <p class="medicine-detail-identity">{{ medicamento.principio_ativo }} | {{ medicamento.concentracao }} | {{ medicamento.forma_farmaceutica }}</p>
+                <span class="medicine-state {% if medicamento.ativo %}medicine-state--active{% else %}medicine-state--inactive{% endif %}">
+                    {% if medicamento.ativo %}Ativo{% else %}Inativo{% endif %}
+                </span>
+
+                <dl class="medicine-key-facts">
+                    {% if medicamento.volume %}
+                        <div><dt>Volume</dt><dd>{{ medicamento.volume }}</dd></div>
+                    {% endif %}
+                    {% if medicamento.apresentacao %}
+                        <div><dt>Apresentação</dt><dd>{{ medicamento.apresentacao }}</dd></div>
+                    {% endif %}
+                    <div><dt>Forma farmacêutica</dt><dd>{{ medicamento.forma_farmaceutica }}</dd></div>
+                    <div><dt>Concentração</dt><dd>{{ medicamento.concentracao }}</dd></div>
+                </dl>
+            </div>
+
+            <aside class="medicine-stock-summary" aria-labelledby="stock-title">
+                <h2 id="stock-title">Estoque</h2>
+                <p class="medicine-stock-amount">
+                    <span>Saldo disponível</span>
+                    <strong>{{ medicamento.saldo_disponivel }}</strong>
+                </p>
+                <dl>
+                    <div><dt>Estoque mínimo</dt><dd>{{ medicamento.estoque_minimo }}</dd></div>
+                    <div><dt>Lotes cadastrados</dt><dd>{{ lotes|length }}</dd></div>
+                </dl>
+                {% if medicamento.estoque_minimo > 0 and medicamento.saldo_disponivel < medicamento.estoque_minimo %}
+                    <p class="medicine-stock-warning">Estoque abaixo do mínimo.</p>
+                {% endif %}
+                {% if perms.estoque.change_medicamento %}
+                    <a class="medicine-edit-link" href="{% url 'editar_medicamento' medicamento.id %}">Editar medicamento</a>
+                {% endif %}
+            </aside>
+        </section>
+
+        <div class="medicine-detail-sections">
+            <section class="medicine-detail-section" aria-labelledby="product-info-title">
+                <h2 id="product-info-title">Informações do produto</h2>
+                <dl class="medicine-detail-list">
+                    <div><dt>Princípio ativo</dt><dd>{{ medicamento.principio_ativo }}</dd></div>
+                    <div><dt>Concentração</dt><dd>{{ medicamento.concentracao }}</dd></div>
+                    <div><dt>Forma farmacêutica</dt><dd>{{ medicamento.forma_farmaceutica }}</dd></div>
+                    {% if medicamento.volume %}<div><dt>Volume</dt><dd>{{ medicamento.volume }}</dd></div>{% endif %}
+                    {% if medicamento.apresentacao %}<div><dt>Apresentação</dt><dd>{{ medicamento.apresentacao }}</dd></div>{% endif %}
+                </dl>
+                {% if medicamento.descricao %}
+                    <h3>Descrição</h3>
+                    <p class="medicine-long-text">{{ medicamento.descricao|linebreaksbr }}</p>
+                {% endif %}
+                {% if medicamento.indicacao %}
+                    <h3>Indicação</h3>
+                    <p class="medicine-long-text">{{ medicamento.indicacao|linebreaksbr }}</p>
+                {% endif %}
+            </section>
+
+            <section class="medicine-detail-section" aria-labelledby="leaflet-title">
+                <h2 id="leaflet-title">Bula</h2>
+                {% if medicamento.bula_texto %}
+                    <div class="medicine-long-text">{{ medicamento.bula_texto|linebreaksbr }}</div>
+                {% else %}
+                    <p class="medicine-empty-info">Nenhum texto de bula cadastrado.</p>
+                {% endif %}
+                {% if medicamento.bula_pdf %}
+                    <a class="medicine-document-link" href="{{ medicamento.bula_pdf.url }}" target="_blank" rel="noopener">Abrir bula em PDF</a>
+                {% endif %}
+            </section>
+
+            <section class="medicine-detail-section medicine-lots-section" aria-labelledby="lots-title">
+                <h2 id="lots-title">Lotes e validades</h2>
+                {% if lotes %}
+                    <div class="medicine-table-scroll">
+                        <table>
+                            <caption>Lotes cadastrados para {{ medicamento.nome }}</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Lote</th>
+                                    <th scope="col">Quantidade</th>
+                                    <th scope="col">Fabricação</th>
+                                    <th scope="col">Validade</th>
+                                    <th scope="col">Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lote in lotes %}
+                                    <tr>
+                                        <td>{{ lote.numero_lote }}</td>
+                                        <td>{{ lote.quantidade }}</td>
+                                        <td>{{ lote.data_fabricacao|date:"d/m/Y" }}</td>
+                                        <td>{{ lote.data_validade|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <span class="lot-status lot-status--{{ lote.status_validade }}">{{ lote.tempo_validade }}</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="medicine-empty-info">Nenhum lote cadastrado.</p>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>

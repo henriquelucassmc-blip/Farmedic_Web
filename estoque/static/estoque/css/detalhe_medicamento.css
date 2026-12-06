@@ -1,0 +1,337 @@
+.medicine-detail-page {
+	width: min(1120px, calc(100% - 48px));
+	margin: 28px auto 64px;
+}
+
+.medicine-detail-back,
+.medicine-edit-link,
+.medicine-document-link {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	padding: 0 14px;
+	border: 1px solid var(--green, #176b4b);
+	border-radius: 5px;
+	color: var(--green-dark, #10543b);
+	background: var(--white, #ffffff);
+	font-weight: 650;
+	text-decoration: none;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+
+.medicine-detail-back {
+	margin-bottom: 12px;
+}
+
+.medicine-edit-link,
+.medicine-document-link {
+	margin-top: 12px;
+	color: var(--white, #ffffff);
+	background: var(--green, #176b4b);
+}
+
+.medicine-detail-back:hover {
+	background: var(--green-pale, #e7f2eb);
+}
+
+.medicine-edit-link:hover,
+.medicine-document-link:hover {
+	color: var(--white, #ffffff);
+	background: var(--green-dark, #10543b);
+}
+
+.medicine-detail-hero {
+	display: grid;
+	grid-template-columns: minmax(180px, 250px) minmax(0, 1fr) minmax(190px, 230px);
+	align-items: start;
+	gap: 20px;
+	padding: 20px;
+	border: 1px solid var(--line, #dce5e0);
+	border-radius: 6px;
+	background: var(--white, #ffffff);
+}
+
+.medicine-detail-image {
+	display: grid;
+	min-width: 0;
+	min-height: 220px;
+	place-items: center;
+	margin: 0;
+	border: 1px solid var(--line, #dce5e0);
+	border-radius: 4px;
+	background: #ffffff;
+}
+
+.medicine-detail-image img {
+	display: block;
+	width: 100%;
+	height: 220px;
+	object-fit: contain;
+}
+
+.medicine-image-placeholder {
+	padding: 20px;
+	color: var(--muted, #64746f);
+	text-align: center;
+}
+
+.medicine-overview,
+.medicine-stock-summary {
+	min-width: 0;
+}
+
+.medicine-detail-eyebrow {
+	margin: 0 0 8px;
+	color: var(--green, #176b4b);
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.medicine-overview h1 {
+	margin: 0 0 10px;
+	font-size: 1.75rem;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.medicine-detail-identity {
+	margin: 0 0 12px;
+	color: var(--muted, #64746f);
+	line-height: 1.5;
+}
+
+.medicine-state,
+.lot-status {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.medicine-state--active,
+.lot-status--available {
+	color: var(--green-dark, #10543b);
+	background: var(--green-pale, #e7f2eb);
+}
+
+.medicine-state--inactive,
+.lot-status--expired {
+	color: #873e32;
+	background: #fff0ec;
+}
+
+.lot-status--today {
+	color: #79550a;
+	background: #fff5d6;
+}
+
+.medicine-key-facts,
+.medicine-stock-summary dl,
+.medicine-detail-list {
+	display: grid;
+	gap: 10px 16px;
+	margin: 18px 0 0;
+}
+
+.medicine-key-facts {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.medicine-key-facts div,
+.medicine-stock-summary dl div,
+.medicine-detail-list div {
+	min-width: 0;
+}
+
+.medicine-key-facts dt,
+.medicine-stock-summary dt,
+.medicine-detail-list dt {
+	margin-bottom: 3px;
+	color: var(--muted, #64746f);
+	font-size: 0.875rem;
+}
+
+.medicine-key-facts dd,
+.medicine-stock-summary dd,
+.medicine-detail-list dd {
+	margin: 0;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.medicine-stock-summary {
+	padding: 16px;
+	border: 1px solid var(--line, #dce5e0);
+	border-radius: 5px;
+	background: #f8faf9;
+}
+
+.medicine-stock-summary h2 {
+	margin: 0 0 14px;
+	font-size: 1.125rem;
+}
+
+.medicine-stock-amount {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--line, #dce5e0);
+}
+
+.medicine-stock-amount strong {
+	color: var(--green-dark, #10543b);
+	font-size: 1.5rem;
+}
+
+.medicine-stock-summary dl {
+	grid-template-columns: 1fr;
+	margin: 12px 0;
+}
+
+.medicine-stock-warning {
+	margin: 12px 0 0;
+	padding: 9px;
+	border-left: 3px solid #873e32;
+	color: #873e32;
+	background: #fff2ee;
+	font-weight: 650;
+}
+
+.medicine-detail-sections {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+	gap: 16px;
+	margin-top: 16px;
+}
+
+.medicine-detail-section {
+	min-width: 0;
+	padding: 18px;
+	border: 1px solid var(--line, #dce5e0);
+	border-radius: 5px;
+	background: var(--white, #ffffff);
+}
+
+.medicine-detail-section h2 {
+	margin: 0 0 14px;
+	font-size: 1.125rem;
+}
+
+.medicine-detail-section h3 {
+	margin: 18px 0 6px;
+	font-size: 1rem;
+}
+
+.medicine-detail-list {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-top: 0;
+}
+
+.medicine-long-text {
+	margin: 0;
+	color: var(--ink, #203632);
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+
+.medicine-empty-info {
+	margin: 0;
+	color: var(--muted, #64746f);
+}
+
+.medicine-lots-section {
+	grid-column: 1 / -1;
+}
+
+.medicine-table-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.medicine-table-scroll table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+.medicine-table-scroll caption {
+	padding: 0 0 8px;
+	color: var(--muted, #64746f);
+	text-align: left;
+}
+
+.medicine-table-scroll th,
+.medicine-table-scroll td {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--line, #dce5e0);
+	vertical-align: middle;
+}
+
+.medicine-table-scroll th {
+	color: var(--muted, #64746f);
+	font-size: 0.875rem;
+}
+
+@media (max-width: 820px) {
+	.medicine-detail-hero {
+		grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+	}
+
+	.medicine-stock-summary {
+		grid-column: 1 / -1;
+	}
+
+	.medicine-stock-summary dl {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 560px) {
+	.medicine-detail-page {
+		width: calc(100% - 32px);
+		margin-top: 20px;
+	}
+
+	.medicine-detail-hero,
+	.medicine-detail-sections {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.medicine-detail-hero {
+		gap: 16px;
+		padding: 14px;
+	}
+
+	.medicine-detail-image {
+		min-height: 190px;
+	}
+
+	.medicine-detail-image img {
+		height: 190px;
+	}
+
+	.medicine-stock-summary,
+	.medicine-lots-section {
+		grid-column: auto;
+	}
+
+	.medicine-detail-section {
+		padding: 14px;
+	}
+
+	.medicine-detail-list,
+	.medicine-key-facts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.medicine-table-scroll table {
+		min-width: 620px;
+	}
+}

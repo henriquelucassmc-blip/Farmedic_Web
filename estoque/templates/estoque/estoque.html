@@ -14,7 +14,7 @@
 
     {% include "estoque/_site_header.html" with nav_area="stock" %}
 
-    <main id="conteudo">
+    <main id="conteudo" tabindex="-1">
         <h1>Estoque de medicamentos</h1>
         {% include "estoque/_mensagens.html" %}
         <section>
@@ -37,6 +37,10 @@
                 {% for medicamento in medicamentos %}
 
                     <article data-medicine-card data-search="{{ medicamento.nome }} {{ medicamento.principio_ativo }} {{ medicamento.concentracao }} {{ medicamento.forma_farmaceutica }}">
+                        <a
+                            class="medicine-card-details-link"
+                            href="{% url 'detalhe_medicamento' medicamento.id %}"
+                            aria-label="Ver detalhes de {{ medicamento.nome }}"></a>
 
                         {% if medicamento.imagem %}
                             <img src="{{ medicamento.imagem.url }}"

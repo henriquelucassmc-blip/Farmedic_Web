@@ -1,6 +1,5 @@
 {% load static %}
 {# Cabeçalho compartilhado para manter a navegação e a saída iguais nas telas autenticadas. #}
-<a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
 <header class="site-header">
     <div class="site-header-inner">
         <div class="brand-title">
@@ -14,7 +13,7 @@
                 <a href="{% url 'estoque' %}">Estoque</a>
                 <a href="{% url 'listar_lotes' %}">Lotes e validades</a>
                 <a href="{% url 'relatorio_movimentacoes' %}">Movimentações</a>
-                {% if perms.estoque.add_movimentacao %}
+                {% if nav_area == "movements" and perms.estoque.add_movimentacao %}
                     <a href="{% url 'registrar_movimentacao' %}">Registrar movimentação</a>
                 {% endif %}
                 {% if nav_area == "stock" and perms.estoque.add_medicamento %}
@@ -25,6 +24,7 @@
                     <a href="{% url 'cadastrar_lote' %}">Cadastrar lote</a>
                 {% endif %}
             </nav>
+            <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
             <form class="logout-form" method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
                 <button class="logout-button" type="submit">Sair</button>

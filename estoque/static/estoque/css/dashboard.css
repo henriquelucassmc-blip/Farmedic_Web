@@ -57,11 +57,17 @@ body > h2::before {
 main {
 	/* O Grid distribui as seções de alertas sem fixar a quantidade de colunas. */
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	gap: 28px;
 	margin-top: 0;
 }
 
 main .expiry-section {
+	min-width: 0;
+}
+
+main .replenishment-section {
 	min-width: 0;
 }
 
