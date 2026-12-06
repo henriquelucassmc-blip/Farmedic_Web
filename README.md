@@ -93,14 +93,14 @@ As telas incluem estrutura HTML semântica, rótulos associados, mensagens anunc
 
 ## Equipe
 
-Líder: Lucas Henrique Clemente Santos
-João Gabriel Lima Rodrigues
-Yago de Oliveira Ferreira
-Nilson Lopes Dos Passos Neto
-João Pedro Silva de Almeida
-Caio Victor Alves Milito
-Jim Állan Vieira Lopes
-Cássio Luan de Oliveira Santos
+Líder: Lucas Henrique Clemente Santos,
+João Gabriel Lima Rodrigues,
+Yago de Oliveira Ferreira,
+Nilson Lopes Dos Passos Neto,
+João Pedro Silva de Almeida,
+Caio Victor Alves Milito,
+Jim Állan Vieira Lopes,
+Cássio Luan de Oliveira Santos,
 
 ## Histórico de commits
 
