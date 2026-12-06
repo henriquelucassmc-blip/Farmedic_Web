@@ -14,19 +14,19 @@
 
     {% include "estoque/_site_header.html" with nav_area="stock" %}
 
-    <main>
-        <h2>Editar medicamento</h2>
-
-        <form method="POST" enctype="multipart/form-data">
+    <main id="conteudo">
+        <h1>Editar medicamento</h1>
+        {% include "estoque/_mensagens.html" %}
+        {% include "estoque/_resumo_erros_formulario.html" %}
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-
-            {{ form.as_p }}
-
+            {% for field in form %}
+                {% include "estoque/_campo_formulario.html" with field=field %}
+            {% endfor %}
             <button type="submit">Salvar alterações</button>
         </form>
-
         <a href="{% url 'estoque' %}">Voltar ao estoque</a>
     </main>
-
+    {% include "estoque/_scripts.html" %}
 </body>
 </html>

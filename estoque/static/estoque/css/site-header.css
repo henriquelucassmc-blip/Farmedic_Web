@@ -60,7 +60,7 @@ body > .site-header .brand-logo img {
 
 .site-header .site-nav a {
 	color: var(--ink, #203632);
-	font-size: 14px;
+	font-size: 1rem;
 	font-weight: 650;
 	text-decoration: none;
 }
@@ -85,7 +85,7 @@ body > .site-header .brand-logo img {
 	background: var(--green, #176b4b);
 	color: var(--white, #ffffff);
 	font: inherit;
-	font-size: 14px;
+	font-size: 1rem;
 	font-weight: 650;
 	cursor: pointer;
 	transition: background-color 150ms ease, color 150ms ease;

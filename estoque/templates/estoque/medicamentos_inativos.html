@@ -14,15 +14,10 @@
 
     {% include "estoque/_site_header.html" with nav_area="stock" %}
 
-    <main>
+    <main id="conteudo">
 
-        <h2>Medicamentos inativos</h2>
-
-        {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endif %}
+        <h1>Medicamentos inativos</h1>
+        {% include "estoque/_mensagens.html" %}
 
         <section>
 
@@ -35,11 +30,11 @@
                         {% if medicamento.imagem %}
                             <img
                                 src="{{ medicamento.imagem.url }}"
-                                alt="{{ medicamento.nome }}"
+                                alt="Embalagem de {{ medicamento.nome }} {{ medicamento.concentracao }}"
                                 width="120">
                         {% endif %}
 
-                        <h3>{{ medicamento.nome }}</h3>
+                        <h2>{{ medicamento.nome }}</h2>
 
                         <p>
                             Princípio ativo: {{ medicamento.principio_ativo }}
@@ -60,7 +55,7 @@
 
                                 {% csrf_token %}
 
-                                <button type="submit">
+                                <button type="submit" aria-label="Reativar {{ medicamento.nome }}">
                                     Reativar medicamento
                                 </button>
 
@@ -71,7 +66,9 @@
 
                             <button
                                 type="button"
-                                onclick="document.getElementById('modal-excluir-{{ medicamento.id }}').showModal()">
+                                aria-haspopup="dialog"
+                                aria-label="Excluir permanentemente {{ medicamento.nome }}"
+                                data-dialog-open="modal-excluir-{{ medicamento.id }}">
 
                                 Remover permanentemente
 
@@ -92,7 +89,9 @@
 
                                 <button
                                     type="button"
-                                    onclick="document.getElementById('modal-excluir-{{ medicamento.id }}').close()">
+                                    data-dialog-close
+                                    data-dialog-safe
+                                    autofocus>
 
                                     Cancelar
 
@@ -104,7 +103,7 @@
 
                                     {% csrf_token %}
 
-                                    <button type="submit">
+                                    <button type="submit" aria-label="Confirmar exclusão de {{ medicamento.nome }}">
                                         Sim, excluir permanentemente
                                     </button>
 
@@ -129,6 +128,6 @@
         </section>
 
     </main>
-
+    {% include "estoque/_scripts.html" %}
 </body>
 </html>

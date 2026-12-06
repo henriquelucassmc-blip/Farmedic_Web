@@ -1,3 +1,209 @@
+:root {
+	color-scheme: light;
+	--ink: #203632;
+	--muted: #4f5f59;
+	--green: #176b4b;
+	--green-dark: #10543b;
+	--green-pale: #e7f2eb;
+	--blue: #28677a;
+	--line: #718078;
+	--paper: #f3f7f5;
+	--white: #ffffff;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	min-width: 320px;
+	min-height: 100vh;
+	margin: 0;
+	font-size: 1rem;
+	color: var(--ink);
+	background-color: var(--paper);
+	background-image:
+		linear-gradient(to bottom, var(--white) 0 74px, transparent 74px),
+		linear-gradient(rgba(32, 54, 50, 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(32, 54, 50, 0.025) 1px, transparent 1px);
+	background-size: auto, 32px 32px, 32px 32px;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body :is(p, label, input, select, textarea, button, a, li, td, th, caption, small, strong, summary, legend, dd, dt, span, time, code, abbr) {
+	font-size: max(1rem, 1em) !important;
+}
+
+body :is(input, select, textarea) {
+	border-color: #687970 !important;
+	min-height: 44px;
+}
+
+body :is(input, textarea)::placeholder {
+	color: #4f5f59;
+	opacity: 1;
+}
+
+:focus-visible {
+	outline: 3px solid #28677a !important;
+	outline-offset: 3px;
+}
+
+.skip-link {
+	position: fixed;
+	z-index: 20;
+	top: 8px;
+	left: 8px;
+	transform: translateY(calc(-100% - 12px));
+	padding: 10px 14px;
+	border: 2px solid #203632;
+	border-radius: 4px;
+	color: #ffffff;
+	background: #10543b;
+	text-decoration: none;
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+main[id="conteudo"] {
+	width: min(970px, calc(100% - 48px));
+	margin: 32px auto 64px;
+}
+
+main[id="conteudo"] > h1 {
+	margin: 0 0 24px;
+	font-size: 2rem;
+	line-height: 1.25;
+}
+
+body.login-page main[id="conteudo"] {
+	width: min(360px, 100%);
+	margin: 0;
+}
+
+body.login-page main[id="conteudo"] > h1 {
+	margin: 0 0 20px;
+	font-size: 1.5rem;
+}
+
+form .form-field {
+	margin: 0 0 18px;
+}
+
+form .form-field label {
+	display: block;
+	margin-bottom: 7px;
+	color: #203632;
+	font-weight: 650;
+}
+
+form .form-field :is(input, select, textarea) {
+	width: 100%;
+	min-height: 44px;
+	padding: 9px 11px;
+	border: 1px solid #687970;
+	border-radius: 4px;
+	color: #203632;
+	background: #ffffff;
+	font: inherit;
+}
+
+form .form-field textarea {
+	min-height: 100px;
+	resize: vertical;
+}
+
+form .field-error,
+.form-error-summary {
+	color: #873e32;
+}
+
+form .field-error {
+	margin: 8px 0 0;
+}
+
+.form-error-summary,
+.message {
+	margin: 0 0 18px;
+	padding: 12px 16px;
+	border: 2px solid #873e32;
+	border-radius: 4px;
+	background: #fff2ee;
+}
+
+.form-error-summary h2 {
+	margin: 0 0 8px;
+	font-size: 1.125rem;
+}
+
+.form-error-summary ul {
+	margin: 0;
+	padding-left: 24px;
+}
+
+.form-error-summary a {
+	color: #873e32;
+}
+
+.message--sucesso {
+	border-color: #176b4b;
+	color: #10543b;
+	background: #e7f2eb;
+}
+
+.low-stock-label {
+	padding: 6px 9px;
+	border-left: 4px solid #873e32;
+	color: #873e32 !important;
+	background: #fff2ee;
+	font-weight: 700;
+}
+
+button,
+.site-nav a,
+.logout-button,
+.lot-actions a,
+.pagination a {
+	min-height: 44px !important;
+}
+
+button {
+	padding-right: 14px;
+	padding-left: 14px;
+}
+
+@media (max-width: 600px) {
+	main[id="conteudo"] {
+		width: calc(100% - 32px);
+		margin-top: 24px;
+	}
+
+	main[id="conteudo"] > h1 {
+		font-size: 1.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
 /* Flexbox alinha o simbolo da marca e o titulo. */
 .brand-title {
 	display: flex;
@@ -49,4 +255,22 @@ body h1.brand-title::before {
 .brand-home:focus-visible {
 	outline: 3px solid #28677a;
 	outline-offset: 3px;
+}
+
+button,
+.site-nav a,
+.logout-button,
+.lot-actions a,
+.pagination a {
+	min-height: 44px !important;
+}
+
+main[id="conteudo"] a {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+}
+
+body :is(h1, h2, h3, h4)::before {
+	font-size: max(1rem, 1em) !important;
 }

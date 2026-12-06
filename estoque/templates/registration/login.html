@@ -10,34 +10,24 @@
     <link rel="stylesheet" href="{% static 'estoque/css/brand.css' %}">
 </head>
 <body class="login-page">
-    <main class="login-card">
-        <h1 class="brand-title">
-            <a class="brand-logo" href="{% url 'login' %}" aria-label="Farmedic - Ir ao login" title="Ir ao login">
-                <img src="{% static 'estoque/img/Farmedic_logo_completo_verde.svg' %}" alt="Farmedic">
-            </a>
-        </h1>
-        <h2>Acesse sua conta</h2>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+    <main id="conteudo" class="login-card">
+        <a class="brand-logo" href="{% url 'login' %}" aria-label="Farmedic - Ir ao login" title="Ir ao login">
+            <img src="{% static 'estoque/img/Farmedic_logo_completo_verde.svg' %}" alt="Farmedic">
+        </a>
+        <h1>Acesse sua conta</h1>
+        {% include "estoque/_mensagens.html" %}
+        {% include "estoque/_resumo_erros_formulario.html" %}
 
-        {% if form.errors %}
-            <p>Usuário ou senha incorretos.</p>
-        {% endif %}
-
-        <form method="POST">
+        <form method="post">
             {% csrf_token %}
-
-            <label>Usuário</label>
-            <input type="text" name="username" required>
-
-            <br><br>
-
-            <label>Senha</label>
-            <input type="password" name="password" required>
-
-            <br><br>
-
+            {% for field in form %}
+                {% include "estoque/_campo_formulario.html" with field=field %}
+            {% endfor %}
+            <input type="hidden" name="next" value="{{ next }}">
             <button type="submit">Entrar</button>
         </form>
     </main>
-
+    {% include "estoque/_scripts.html" %}
 </body>
 </html>
