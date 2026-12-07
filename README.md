@@ -37,8 +37,8 @@ Pré-requisitos: Git e Python 3.14. Execute os comandos na pasta clonada, ao lad
 ### Windows PowerShell
 
 ```powershell
-git clone https://github.com/r0drdev/Farmedic.git
-Set-Location Farmedic
+git clone https://github.com/r0drdev/Farmedic_Web.git
+Set-Location Farmedic_Web
 py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
