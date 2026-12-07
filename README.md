@@ -127,6 +127,6 @@ Consulte o histórico completo com `git log --oneline`.
 - [Modelo do banco de dados](docs/modelo_banco.md)
 - [Relatório de acessibilidade](docs/relatorio_acessibilidade.md)
 - [Fluxograma geral](docs/farmedic_fluxograma.png)
-- Slides da apresentação: [Slide Farmedic em PDF](docs/Farmedic_Slides.pdf) | [Slide Farmedic em PowerPoint](docs/Farmedic_Slides.pptx).
+- Slides da apresentação: [Slide Farmedic em PDF](docs/Farmedic_Slides.pdf) | [Slide Farmedic em PowerPoint](docs/Farmedic_Slides.pptx)
 - Documentação: [Documentação Farmedic em PDF](docs/DocumentacaoFarmedic.pdf) | [Documentação Farmedic em Word](docs/DocumentacaoFarmedic.docx) 
   
