@@ -113,10 +113,6 @@ Consulte o histórico completo com `git log --oneline`.
 - Fase 5: amplia testes automatizados.
 - Fase 6: documenta instalação, acessibilidade e modelo do banco.
 
-## Link de acesso
-
-`<LINK, SE PUBLICADO>`
-
 ## Capturas de tela
 
 
