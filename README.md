@@ -59,8 +59,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ### Linux ou macOS
 
 ```bash
-git clone https://github.com/r0drdev/Farmedic.git
-cd Farmedic
+git clone https://github.com/r0drdev/Farmedic_Web.git
+cd Farmedic_Web
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
